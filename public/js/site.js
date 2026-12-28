@@ -13,16 +13,24 @@ nav.addEventListener('click', (e) => { if (e.target.tagName === 'A') { nav.class
 
 async function getJSON(url) { const r = await fetch(url); if (!r.ok) throw new Error(); return r.json(); }
 
-// School details from the server (edit server/school.json)
+// School details from the server (edit server/school.json). Phone and email lines stay hidden until they are filled in.
 getJSON('/api/school').then((s) => {
   $('#f-address').textContent = s.address;
   $('#c-address').textContent = s.address;
-  $('#c-phone').textContent = s.phone; $('#c-phone').href = 'tel:' + s.phone.replace(/[^\d+]/g, '');
-  $('#c-email').textContent = s.email; $('#c-email').href = 'mailto:' + s.email;
+  if (s.phone) { $('#c-phone').textContent = s.phone; $('#c-phone').href = 'tel:' + s.phone.replace(/[^\d+]/g, ''); $('#c-phone-row').hidden = false; }
+  if (s.email) { $('#c-email').textContent = s.email; $('#c-email').href = 'mailto:' + s.email; $('#c-email-row').hidden = false; }
+  $('#c-lines').hidden = !(s.phone || s.email);
   $('#c-map').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(s.mapQuery);
   if (s.whatsapp) { const w = $('#c-wa'); w.href = 'https://wa.me/' + s.whatsapp.replace(/\D/g, ''); w.hidden = false; }
   $('#class-select').innerHTML += s.classes.map((c) => `<option>${esc(c)}</option>`).join('');
 }).catch(() => {});
+
+// Photo gallery viewer
+const lb = $('#lightbox');
+document.querySelectorAll('.gallery button').forEach((b) => b.addEventListener('click', () => {
+  const img = $('img', lb); img.src = b.dataset.full; img.alt = $('img', b).alt; $('p', lb).textContent = b.dataset.cap; lb.showModal();
+}));
+lb.addEventListener('click', (e) => { if (e.target === lb || e.target.closest('[data-close]')) lb.close(); });
 
 // News
 getJSON('/api/news').then((items) => {

@@ -58,8 +58,8 @@ const NAVICON = {
 const navIcon = (k) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVICON[k] || ''}</svg>`;
 const CHEVRON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const initials = (n) => String(n).split(/\s+/).filter((w) => w && !/^(mr|mrs|ms|dr|prof)\.?$/i.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '?';
-const closedGroups = () => { try { return JSON.parse(localStorage.getItem('bema_nav_closed') || '[]'); } catch { return []; } };
-const saveClosed = (a) => { try { localStorage.setItem('bema_nav_closed', JSON.stringify(a)); } catch { /* storage unavailable */ } };
+const closedGroups = () => { try { return JSON.parse(localStorage.getItem('school_nav_closed') || '[]'); } catch { return []; } };
+const saveClosed = (a) => { try { localStorage.setItem('school_nav_closed', JSON.stringify(a)); } catch { /* storage unavailable */ } };
 document.addEventListener('click', (e) => {
   const h = e.target.closest('.navhead'); if (!h) return;
   const open = h.getAttribute('aria-expanded') === 'true';
@@ -101,9 +101,9 @@ async function signOut() { await api('/auth/logout', { method: 'POST' }).catch((
 
 /* ---------- Sign in ---------- */
 function showLogin(msg) {
-  document.title = 'Sign in | BEMA School';
+  document.title = 'Sign in | Tendwo Academy';
   root.innerHTML = `<div class="login-page"><div class="login-box">
-    <a class="login-head" href="/"><img src="/logo.png" alt="" width="76" height="88">BEMA School</a>
+    <a class="login-head" href="/"><img src="/logo.png" alt="" width="76" height="88">Tendwo Academy</a>
     <div class="card"><h1 style="font-size:1.7rem">Sign in</h1>
       <p class="muted">Parents, teachers and school staff.</p>
       ${msg ? `<p class="notice err">${esc(msg)}</p>` : ''}
@@ -127,16 +127,16 @@ function showLogin(msg) {
 const NAV = [
   ['overview', 'Overview', 'dashboard', 'School'],
   ['children', 'My children', 'parent.portal', 'School'],
+  ['class', 'My class', 'class.work', 'Classroom'],
+  ['attendance', 'Attendance', 'class.work', 'Classroom'],
+  ['marks', 'Marks', 'class.work', 'Classroom'],
+  ['discipline', 'Discipline', ['discipline.view', 'discipline.report'], 'Classroom'],
   ['students', 'Students', 'students.view', 'School'],
   ['people', 'Staff and parents', 'people.view', 'School'],
   ['staffatt', 'Staff attendance', 'staffatt.view', 'School'],
   ['applications', 'Applications', 'applications.view', 'School'],
   ['messages', 'Messages', 'messages.view', 'School'],
   ['news', 'Notices', null, 'School'],
-  ['class', 'My class', 'class.work', 'Classroom'],
-  ['attendance', 'Attendance', 'class.work', 'Classroom'],
-  ['marks', 'Marks', 'class.work', 'Classroom'],
-  ['discipline', 'Discipline', ['discipline.view', 'discipline.report'], 'Classroom'],
   ['fees', 'Fees', 'fees.view', 'Money'],
   ['finance', 'Finance', 'finance.view', 'Money'],
   ['purchases', 'Purchases', ['purchases.view', 'purchases.request'], 'Money'],
@@ -155,7 +155,7 @@ function renderApp() {
     <button type="button" class="navhead" data-group="${g}" aria-expanded="${!closed.includes(g)}">${g}${CHEVRON}</button>
     <div class="navlinks"${closed.includes(g) ? ' hidden' : ''}>${state.items.filter((i) => i[3] === g).map(([k, l]) => `<a href="#/${k}" data-k="${k}">${navIcon(k)}<span>${l}</span></a>`).join('')}</div></section>`).join('');
   root.innerHTML = `<div class="app">
-    <aside class="side"><a class="brand" href="/"><img src="/logo.png" alt="" width="40" height="46"><span class="brand-text"><b>BEMA School</b><small>School portal</small></span></a>
+    <aside class="side"><a class="brand" href="/"><img src="/logo.png" alt="" width="40" height="46"><span class="brand-text"><b>Tendwo Academy</b><small>School portal</small></span></a>
       <nav aria-label="Portal">${links}<button type="button" class="navout" data-signout>${LOGOUT}<span>Sign out</span></button></nav>
       <div class="who"><div class="whocard"><span class="avatar" aria-hidden="true">${esc(initials(state.user.name))}</span>
         <span class="whoinfo"><b>${esc(state.user.name)}</b><span>${esc(state.user.job_title || state.user.role_label)}</span></span></div>
@@ -176,7 +176,7 @@ async function route() {
   $$('.side nav a').forEach((a) => (a.dataset.k === key ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   const cur = $('.side nav a[aria-current="page"]'), box = cur && cur.closest('.navlinks');
   if (box && box.hidden) { box.hidden = false; box.previousElementSibling.setAttribute('aria-expanded', 'true'); }
-  document.title = state.items.find(([k]) => k === key)[1] + ' | BEMA School';
+  document.title = state.items.find(([k]) => k === key)[1] + ' | Tendwo Academy';
   const el = $('#view'); el.innerHTML = '<p class="empty">Loading.</p>';
   try { await VIEWS[key](el); } catch (e) { el.innerHTML = `<p class="notice err">${esc(e.message)}</p>`; }
 }

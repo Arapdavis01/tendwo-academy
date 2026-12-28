@@ -1,7 +1,7 @@
 {
-  "name": "bema-school",
+  "name": "tendwo-academy",
   "version": "1.0.0",
-  "description": "BEMA School website and school web app (ECD and Class 1-7)",
+  "description": "A.C.K. St. Andrews Tendwo Academy website and school web app",
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",

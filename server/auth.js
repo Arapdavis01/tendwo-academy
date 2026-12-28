@@ -17,7 +17,7 @@ const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, phone: u.ph
 
 async function loadUser(req, res, next) {
   try {
-    const token = req.cookies?.bema_token;
+    const token = req.cookies?.school_token;
     if (token) {
       const { id } = jwt.verify(token, SECRET);
       const u = await db.get('SELECT * FROM users WHERE id = ?', id);
@@ -45,12 +45,12 @@ router.post('/login', loginLimiter, async (req, res) => {
     return bad(res, 'Email, phone number or password is not correct.', 401);
   }
   const token = jwt.sign({ id: u.id }, SECRET, { expiresIn: '7d' });
-  res.cookie('bema_token', token, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 7 * 24 * 3600 * 1000 });
+  res.cookie('school_token', token, { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 7 * 24 * 3600 * 1000 });
   await audit(req, 'login', '', u);
   res.json({ user: publicUser(u) });
 });
 
-router.post('/logout', (req, res) => { res.clearCookie('bema_token'); res.json({ ok: true }); });
+router.post('/logout', (req, res) => { res.clearCookie('school_token'); res.json({ ok: true }); });
 
 router.get('/me', (req, res) => req.user ? res.json({ user: publicUser(req.user) }) : bad(res, 'Not signed in.', 401));
 

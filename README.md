@@ -1,4 +1,4 @@
-# BEMA School website and web app
+# A.C.K. St. Andrews Tendwo Academy website and web app
 
 Public school website plus a login portal for the school office, teachers and parents.
 Works on computers and phones, and can be added to a phone's home screen (PWA).
@@ -19,16 +19,16 @@ npm start
 4. Open http://localhost:3000 (website) and http://localhost:3000/portal (login).
 
 First administrator: ADMIN_EMAIL and ADMIN_PASSWORD from `.env`. You are asked to change the password at first sign-in.
-Demo accounts (only if you ran seed:demo), password `Demo1234!`: teacher4@demo.bema (teacher), parent1@demo.bema or phone 0711 000 001 (parent).
+Demo accounts (only if you ran seed:demo), password `Demo1234!`: teacher4@demo.tendwo (teacher), parent1@demo.tendwo or phone 0711 000 001 (parent).
 
 ## Put it on GitHub
 
 ```powershell
 git init
 git add .
-git commit -m "BEMA School website and web app"
+git commit -m "A.C.K. St. Andrews Tendwo Academy website and web app"
 git branch -M main
-git remote add origin https://github.com/YOUR-NAME/bema-school.git
+git remote add origin https://github.com/YOUR-NAME/tendwo-academy.git
 git push -u origin main
 ```
 `.gitignore` already keeps `node_modules`, `.env` and the `data` folder (the database) out of GitHub.
@@ -61,13 +61,17 @@ discipline records, staff attendance, finance summary, and an activity log of wh
 
 The database upgrades itself when the server starts, so an existing Supabase database keeps all its data.
 
-Demo accounts (after `npm run seed:demo`, password `Demo1234!` for all): director@demo.bema, manager@demo.bema, principal@demo.bema,
-head@demo.bema, deputy@demo.bema, bursar@demo.bema, teacher4@demo.bema, security@demo.bema, cook@demo.bema, parent1@demo.bema.
+Demo accounts (after `npm run seed:demo`, password `Demo1234!` for all): director@demo.tendwo, manager@demo.tendwo, principal@demo.tendwo,
+head@demo.tendwo, deputy@demo.tendwo, bursar@demo.tendwo, teacher4@demo.tendwo, security@demo.tendwo, cook@demo.tendwo, parent1@demo.tendwo.
 
 ## Replace before going live
-- `server/school.json`: phone, email, WhatsApp number (digits, e.g. 2547XXXXXXXX), address, class list, subjects, tests.
-- `public/index.html`: the About text and wording. Add real photos (put files in `public/`).
-- Marks cut-offs for levels: `level()` at the top of `public/js/portal.js` (EE 75+, ME 50+, AE 30+, BE below).
+- `server/school.json`: phone, email and WhatsApp number (digits, e.g. 2547XXXXXXXX). While phone and email are empty they stay hidden on the website.
+  The class list (PP1, PP2, Grade 1 to 9), subjects and tests are in the same file.
+- `public/logo.png`, `public/logo-192.png`, `public/logo-512.png`: these are a temporary emblem. Replace them with the school crest.
+- `public/img/`: the school photos. Replace or add photos, and add a matching button in the Gallery section of `public/index.html`.
+- `public/index.html`: the wording. The vision, mission and mottos are copied from the school notice board.
+- Marks cut-offs for levels: `level()` near the top of `public/js/portal.js` (EE 75+, ME 50+, AE 30+, BE below).
+- Older databases that used "Class 1" to "Class 7" are renamed to "Grade 1" to "Grade 7" automatically on start, keeping all records.
 
 ## Notes
 - Data lives in your Supabase Postgres database. Use Supabase's backup options for it.

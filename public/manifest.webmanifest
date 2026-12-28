@@ -1,12 +1,12 @@
 {
-  "name": "BEMA School",
-  "short_name": "BEMA",
-  "description": "BEMA School website and parent, teacher and admin portal",
+  "name": "A.C.K. St. Andrews Tendwo Academy",
+  "short_name": "Tendwo",
+  "description": "A.C.K. St. Andrews Tendwo Academy website and parent, teacher and staff portal",
   "start_url": "/portal",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f6f7fb",
-  "theme_color": "#1f2160",
+  "background_color": "#f6f8f7",
+  "theme_color": "#0f4f4a",
   "icons": [
     { "src": "/logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }

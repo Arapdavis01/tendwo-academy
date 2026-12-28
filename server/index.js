@@ -42,7 +42,7 @@ const HOST = process.env.HOST || '0.0.0.0';
 init().then(loadPermissions).then(() => {
   setInterval(() => loadPermissions().catch((e) => console.error('permission refresh failed:', e.message)), 30000).unref();
   return app.listen(PORT, HOST, () => {
-  console.log(`BEMA School is running at http://localhost:${PORT}`);
+  console.log(`Tendwo Academy is running at http://localhost:${PORT}`);
   console.log(`Staff and parent portal: http://localhost:${PORT}/portal`);
   });
 }).catch((e) => { console.error('Could not start. Check DATABASE_URL.\n', e.message); process.exit(1); });

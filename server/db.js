@@ -133,11 +133,15 @@ async function init() {
   // Supabase exposes public tables through its own REST API. Row Level Security with no policies
   // blocks that route completely. This server connects as the database owner, so it is not affected.
   for (const t of TABLES) await pool.query(`ALTER TABLE ${t} ENABLE ROW LEVEL SECURITY`);
+  // Databases made by the first version named the classes "Class 1" to "Class 7". Rename them to "Grade n"
+  // (same records, so students and marks stay attached), then make sure every class in school.json exists.
+  await pool.query(`UPDATE classes SET name = 'Grade ' || substr(name, 7) WHERE name ~ '^Class [0-9]+$'
+    AND NOT EXISTS (SELECT 1 FROM classes c2 WHERE c2.name = 'Grade ' || substr(classes.name, 7))`);
   for (const [i, n] of school.classes.entries()) {
-    await db.run('INSERT INTO classes (name, sort) VALUES (?, ?) ON CONFLICT (name) DO NOTHING', n, i);
+    await db.run('INSERT INTO classes (name, sort) VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET sort = excluded.sort', n, i);
   }
   if (!(await db.get("SELECT 1 FROM users WHERE role = 'admin'"))) {
-    const email = normEmail(process.env.ADMIN_EMAIL) || 'admin@bema-school.example';
+    const email = normEmail(process.env.ADMIN_EMAIL) || 'admin@tendwo.example';
     await db.run("INSERT INTO users (name, email, role, password_hash, must_change) VALUES (?, ?, 'admin', ?, 1)",
       process.env.ADMIN_NAME || 'School Administrator', email, bcrypt.hashSync(process.env.ADMIN_PASSWORD || 'ChangeMe123!', 10));
     console.log(`First run: administrator created. Sign in with ${email} and your ADMIN_PASSWORD.`);
