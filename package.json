@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
-    "seed:demo": "node server/seed-demo.js"
+    "seed:demo": "node server/seed-demo.js",
+    "build:site": "node site/build.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

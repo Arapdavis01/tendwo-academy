@@ -1,0 +1,42 @@
+---
+title: Admissions | A.C.K. St. Andrews Tendwo Academy
+description: Apply for a place at A.C.K. St. Andrews Tendwo Academy online. The school office will call you to arrange a visit.
+nav: admissions
+---
+<section class="page-hero" style="--bg:url('/img/grounds.jpg')">
+  <div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Admissions</span></nav>
+  <h1>Admissions</h1><p>Apply online and the school office will contact you.</p></div>
+</section>
+
+<section class="block">
+  <div class="wrap split">
+    <div>
+      <h2>How to apply</h2>
+      <ol class="stepcards">
+        <li><b>Send the application form.</b><span>Tell us about your child and the class you are applying for.</span></li>
+        <li><b>We phone you.</b><span>The school office calls to agree on a visit and tell you what to bring.</span></li>
+        <li><b>Visit the school.</b><span>Meet the teachers and see the classrooms.</span></li>
+        <li><b>Complete admission.</b><span>You receive your parent portal login.</span></li>
+      </ol>
+      <p class="patron">Already a parent at the school? <a href="/portal">Log in to the parent portal</a> to see marks, attendance and fees.</p>
+    </div>
+    <form class="stack formcard" id="apply-form" novalidate>
+      <h3>Application form</h3>
+      <label>Child's full name<input name="child_name" required autocomplete="off"></label>
+      <div class="row2">
+        <label>Date of birth<input type="date" name="dob"></label>
+        <label>Gender<select name="gender"><option value="">Choose</option><option>Girl</option><option>Boy</option></select></label>
+      </div>
+      <label>Class applying for<select name="class_applying" id="class-select" required><option value="">Choose a class</option></select></label>
+      <label>Parent or guardian name<input name="parent_name" required autocomplete="name"></label>
+      <div class="row2">
+        <label>Phone number<input name="phone" type="tel" required autocomplete="tel" placeholder="0712 345 678"></label>
+        <label>Email (optional)<input name="email" type="email" autocomplete="email"></label>
+      </div>
+      <label>Anything the school should know<textarea name="notes"></textarea></label>
+      <button class="btn" type="submit">Send application</button>
+      <p class="notice" id="apply-ok" hidden>Application received. The school office will call you soon.</p>
+      <p class="notice err" id="apply-err" hidden></p>
+    </form>
+  </div>
+</section>

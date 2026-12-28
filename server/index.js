@@ -27,7 +27,9 @@ app.use('/api/parent', require('./parent'));
 app.use('/api', require('./modules'));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found.' }));
 
-app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));
+const PUBLIC = path.join(__dirname, '..', 'public');
+app.use(express.static(PUBLIC, { extensions: ['html'] }));
+app.use((req, res) => res.status(404).sendFile(path.join(PUBLIC, '404.html')));
 
 app.use((err, req, res, next) => {
   if (err.code === '23505') return res.status(409).json({ error: 'That already exists (for example the same admission number, email or phone number).' });

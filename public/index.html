@@ -6,6 +6,9 @@
   <title>A.C.K. St. Andrews Tendwo Academy | Kobujoi, Nandi County</title>
   <meta name="description" content="A.C.K. St. Andrews Tendwo Academy, Kobujoi. Godliness is the foundation of knowledge. Apply online and follow your child's marks, attendance and fees from your phone.">
   <meta name="theme-color" content="#0f4f4a">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="A.C.K. St. Andrews Tendwo Academy | Kobujoi, Nandi County">
+  <meta property="og:description" content="A.C.K. St. Andrews Tendwo Academy, Kobujoi. Godliness is the foundation of knowledge. Apply online and follow your child's marks, attendance and fees from your phone.">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/logo-192.png" type="image/png">
   <link rel="apple-touch-icon" href="/logo-192.png">
@@ -14,22 +17,30 @@
   <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/styles.css">
 </head>
-<body>
+<body class="site page-home">
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="topbar">
+  <div class="wrap">
+    <span class="tb-item"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-fill="address">P.O. Box 22, Kobujoi, Nandi County</span></span>
+    <span class="tb-item" data-show="phone" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><a data-fill="phone" href="#"></a></span>
+    <span class="tb-item" data-show="email" hidden><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg><a data-fill="email" href="#"></a></span>
+    <a class="tb-link" href="/portal">Parent and staff login</a>
+  </div>
+</div>
+
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/"><img src="/logo.png" alt="" width="40" height="46">Tendwo Academy</a>
-    <nav id="nav" aria-label="Main">
-      <a href="#about">About</a><a href="#classes">Classes</a><a href="#gallery">Gallery</a>
-      <a href="#admissions">Admissions</a><a href="#news">News</a><a href="#contact">Contact</a>
-    </nav>
-    <a class="btn small" href="/portal">Log in</a>
+    <a class="brand" href="/"><img src="/logo.png" alt="" width="40" height="46"><span class="brand-text"><b>Tendwo Academy</b><small>A.C.K. St. Andrews, Kobujoi</small></span></a>
+    <nav id="nav" aria-label="Main"><a href="/" aria-current="page">Home</a><a href="/about">About</a><a href="/academics">Academics</a><a href="/admissions">Admissions</a><a href="/gallery">Gallery</a><a href="/news">News</a><a href="/contact">Contact</a><a class="nav-login" href="/portal">Parent and staff login</a></nav>
+    <a class="btn small" href="/admissions">Apply now</a>
     <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
   </div>
 </header>
 
-<main>
+<main id="main">
 <section class="hero">
   <img class="hero-photo" src="/img/hero.jpg" alt="The front of A.C.K. St. Andrews Tendwo Academy, a two-storey building with a red roof and the school name on a signboard" width="1280" height="720" fetchpriority="high">
   <div class="wrap hero-grid">
@@ -37,7 +48,7 @@
       <h1>Godliness is the foundation of knowledge.</h1>
       <p class="lead">A.C.K. St. Andrews Tendwo Academy, Kobujoi. Apply online, then follow your child's marks, attendance and fees from your phone.</p>
       <div class="actions">
-        <a class="btn" href="#admissions">Apply for a place</a>
+        <a class="btn" href="/admissions">Apply for a place</a>
         <a class="btn ghost" href="/portal">Parent and staff login</a>
       </div>
     </div>
@@ -47,160 +58,109 @@
 
 <section class="facts" aria-label="At a glance">
   <div class="wrap"><dl style="display:contents">
-    <div><dt>Where</dt><dd id="f-address">P.O. Box 22, Kobujoi, Nandi County</dd></div>
+    <div><dt>Where</dt><dd data-fill="address">P.O. Box 22, Kobujoi, Nandi County</dd></div>
     <div><dt>Learners</dt><dd>ECDE, primary and junior school</dd></div>
     <div><dt>Curriculum</dt><dd>Competency Based Curriculum (CBC)</dd></div>
     <div><dt>Sponsor</dt><dd>Anglican Church of Kenya (A.C.K.)</dd></div>
   </dl></div>
 </section>
 
-<section class="block" id="about">
+<section class="block">
   <div class="wrap split">
     <div>
-      <h2>About the school</h2>
-      <p>A.C.K. St. Andrews Tendwo Academy is a church-sponsored school in Kobujoi. We teach children from early childhood development (ECDE) through primary to junior school, following the Competency Based Curriculum, and we keep parents informed so you always know how your child is doing.</p>
-      <p class="patron">Our newest classroom and administration block was built with funds from NG-CDF Aldai Constituency (2024 to 2025), under the patronage of Hon. Marianne Kitany, MP.</p>
+      <h2>Welcome to Tendwo Academy</h2>
+      <p>A.C.K. St. Andrews Tendwo Academy is a church-sponsored school in Kobujoi. We teach children from early childhood development through primary school to junior school, and we keep parents informed so you always know how your child is doing.</p>
+      <p>Our motto is the foundation of everything we do: <b>Godliness is the foundation of knowledge.</b></p>
+      <div class="actions"><a class="btn" href="/about">About our school</a><a class="btn ghost" href="/contact">Visit or contact us</a></div>
     </div>
-    <ul class="ticks">
-      <li>A safe and supportive place to learn</li>
-      <li>Termly assessment reported in CBC performance levels</li>
-      <li>Daily attendance recorded by the class teacher</li>
-      <li>Fee statements and payment records parents can check at any time</li>
-    </ul>
+    <img class="photo" src="/img/courtyard.jpg" alt="The school courtyard with classroom blocks under red roofs" width="1400" height="788" loading="lazy">
   </div>
 </section>
 
-<section class="block alt" id="vision">
+<section class="block alt">
   <div class="wrap">
-    <h2>Vision, mission and mottos</h2>
-    <div class="vm">
-      <article><h3>Our vision</h3><p>To be an exemplary school offering holistic education for the child to be globally competitive and God fearing.</p></article>
-      <article><h3>Our mission</h3><p>To provide a safe supportive learning environment with opportunities for each pupil to develop the skills and the knowledge to become a responsible successful citizen.</p></article>
-    </div>
-    <div class="mottos">
-      <div><small>School motto</small><p>Godliness is the foundation of knowledge.</p></div>
-      <div><small>ECDE motto</small><p>Laying a sound foundation of knowledge.</p></div>
+    <div class="section-head"><h2>Our learning stages</h2><p>Children move through three stages with the same teachers and parents working together at every step.</p></div>
+    <div class="cards">
+      <article class="pcard"><p class="range">PP1 and PP2</p><h3>Early years (ECDE)</h3><p>Play-based learning in language, number work, the environment, creative activities and movement.</p><p class="motto-line">Laying a sound foundation of knowledge.</p><a class="more" href="/academics#ecde">See what children learn</a></article>
+      <article class="pcard"><p class="range">Grade 1 to 6</p><h3>Primary</h3><p>English, Kiswahili, mathematics, science, social studies, agriculture, religious education and the creative arts, with tests reported every term.</p><a class="more" href="/academics#primary">See the subjects</a></article>
+      <article class="pcard"><p class="range">Grade 7 to 9</p><h3>Junior school</h3><p>Integrated science, pre-technical studies, mathematics, languages, social studies and more, building towards senior school.</p><a class="more" href="/academics#junior">See the subjects</a></article>
     </div>
   </div>
 </section>
 
-<section class="block" id="classes">
+<section class="block">
   <div class="wrap">
-    <h2>Classes</h2>
-    <p>Children move through three stages, with the same teachers and parents working together at every step.</p>
-    <div class="bands">
-      <div class="band"><p class="range">PP1 and PP2</p><h3>Early years (ECDE)</h3><p>Play-based learning in language, number work, the environment, creative activities and movement. Children build the confidence they need for Grade 1.</p><p class="motto-line">Laying a sound foundation of knowledge.</p></div>
-      <div class="band"><p class="range">Grade 1 to 6</p><h3>Primary</h3><p>English, Kiswahili, mathematics, science and technology, social studies, agriculture and nutrition, religious education, creative arts and physical education, with regular tests reported each term.</p></div>
-      <div class="band"><p class="range">Grade 7 to 9</p><h3>Junior school</h3><p>Integrated science, pre-technical studies, mathematics, languages, social studies, agriculture and nutrition, religious education, and creative arts and sports.</p></div>
+    <div class="section-head"><h2>Why families choose us</h2></div>
+    <div class="features">
+      <div class="feature"><span class="ficon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M6 9h12"/></svg></span><h3>Faith and character</h3><p>Our motto puts godliness at the foundation of knowledge, and our vision is a child who is globally competitive and God fearing.</p></div>
+      <div class="feature"><span class="ficon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><h3>A safe, supportive place</h3><p>We provide a safe and supportive learning environment where each pupil can grow in skills and knowledge.</p></div>
+      <div class="feature"><span class="ficon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><h3>Clear progress reports</h3><p>Termly assessment is reported in CBC performance levels, so you can see exactly where your child stands.</p></div>
+      <div class="feature"><span class="ficon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></span><h3>Stay connected</h3><p>The parent portal shows marks, attendance, fee balances and school notices on any phone.</p></div>
     </div>
   </div>
 </section>
 
-<section class="block alt" id="gallery">
+<section class="cta">
   <div class="wrap">
-    <h2>Our school</h2>
-    <p>A look around the compound.</p>
-    <div class="gallery">
+    <div><h2>Follow your child's progress</h2><p>Parents log in with their phone number to see marks, attendance and fees.</p></div>
+    <a class="btn light" href="/portal">Log in to the portal</a>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="section-head row-head"><h2>Latest news</h2><a class="more" href="/news">All news and events</a></div>
+    <div class="news-list" id="news-latest"><p class="muted">Loading news.</p></div>
+  </div>
+</section>
+
+<section class="block alt">
+  <div class="wrap">
+    <div class="section-head row-head"><h2>Around the school</h2><a class="more" href="/gallery">See all photos</a></div>
+    <div class="gallery gallery-3">
       <button type="button" data-full="/img/courtyard.jpg" data-cap="The school courtyard and classroom blocks"><img src="/img/courtyard.jpg" alt="The school courtyard with classroom blocks under red roofs" loading="lazy"><span class="cap">The courtyard</span></button>
       <button type="button" data-full="/img/admin-block.jpg" data-cap="The administration offices and classroom block"><img src="/img/admin-block.jpg" alt="The two-storey administration offices and classroom block" loading="lazy"><span class="cap">Administration block</span></button>
       <button type="button" data-full="/img/grounds.jpg" data-cap="The school grounds with the flag and a flower bed"><img src="/img/grounds.jpg" alt="The school grounds with a flag pole and a flower bed" loading="lazy"><span class="cap">The grounds</span></button>
-      <button type="button" data-full="/img/signboard.jpg" data-cap="The school signboard with the school motto"><img src="/img/signboard.jpg" alt="The school signboard with the name, P.O. Box and motto" loading="lazy"><span class="cap">School signboard</span></button>
-      <button type="button" data-full="/img/corridor.jpg" data-cap="A classroom corridor"><img src="/img/corridor.jpg" alt="A covered classroom corridor with green window frames" loading="lazy"><span class="cap">Classroom corridor</span></button>
-      <button type="button" data-full="/img/staircase.jpg" data-cap="The staircase to the upper classrooms"><img src="/img/staircase.jpg" alt="The staircase to the upper classrooms" loading="lazy"><span class="cap">Staircase</span></button>
     </div>
   </div>
 </section>
 
-<section class="block" id="portal-info">
-  <div class="wrap split">
-    <div>
-      <h2>Follow your child from your phone</h2>
-      <p>Parents sign in with their phone number. The school office creates your account when your child joins.</p>
-      <div class="actions"><a class="btn" href="/portal">Open the portal</a></div>
-      <p class="muted" style="margin-top:1rem">On a phone, use your browser menu and choose Add to Home screen to keep the portal one tap away.</p>
-    </div>
-    <ul class="ticks">
-      <li>Marks and CBC performance level for every subject</li>
-      <li>Attendance record for each school day</li>
-      <li>Fee charges, payments and balance</li>
-      <li>School notices and events</li>
-    </ul>
-  </div>
-</section>
-
-<section class="block alt" id="admissions">
-  <div class="wrap split">
-    <div>
-      <h2>Apply for a place</h2>
-      <p>Send the form and the school office will call you.</p>
-      <ol class="steps">
-        <li>Send the application form.</li>
-        <li>The school office phones you to agree on a visit.</li>
-        <li>Visit the school and meet the teachers.</li>
-        <li>Complete admission and receive your portal login.</li>
-      </ol>
-    </div>
-    <form class="stack" id="apply-form" novalidate>
-      <label>Child's full name<input name="child_name" required autocomplete="off"></label>
-      <div class="row2">
-        <label>Date of birth<input type="date" name="dob"></label>
-        <label>Gender<select name="gender"><option value="">Choose</option><option>Girl</option><option>Boy</option></select></label>
-      </div>
-      <label>Class applying for<select name="class_applying" id="class-select" required><option value="">Choose a class</option></select></label>
-      <label>Parent or guardian name<input name="parent_name" required autocomplete="name"></label>
-      <div class="row2">
-        <label>Phone number<input name="phone" type="tel" required autocomplete="tel" placeholder="0712 345 678"></label>
-        <label>Email (optional)<input name="email" type="email" autocomplete="email"></label>
-      </div>
-      <label>Anything the school should know<textarea name="notes"></textarea></label>
-      <button class="btn" type="submit">Send application</button>
-      <p class="notice" id="apply-ok" hidden>Application received. The school office will call you soon.</p>
-      <p class="notice err" id="apply-err" hidden></p>
-    </form>
-  </div>
-</section>
-
-<section class="block" id="news">
+<section class="cta cta-red">
   <div class="wrap">
-    <h2>News and events</h2>
-    <div class="news-list" id="news-list"><p class="muted">Loading news.</p></div>
+    <div><h2>Ready to join us?</h2><p>Send an application and the school office will call you to arrange a visit.</p></div>
+    <a class="btn light" href="/admissions">Apply for a place</a>
   </div>
 </section>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"School","name":"A.C.K. St. Andrews Tendwo Academy","address":{"@type":"PostalAddress","streetAddress":"P.O. Box 22","addressLocality":"Kobujoi","addressRegion":"Nandi County","addressCountry":"KE"},"slogan":"Godliness is the foundation of knowledge"}</script>
 
-<section class="block alt" id="contact">
-  <div class="wrap split">
-    <div>
-      <h2>Contact the school</h2>
-      <p><b>A.C.K. St. Andrews Tendwo Academy</b><br><span id="c-address">P.O. Box 22, Kobujoi, Nandi County</span></p>
-      <p id="c-lines" hidden>
-        <span id="c-phone-row" hidden>Phone: <a id="c-phone" href="#"></a><br></span>
-        <span id="c-email-row" hidden>Email: <a id="c-email" href="#"></a></span>
-      </p>
-      <div class="actions">
-        <a class="btn" id="c-map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=A.C.K.+St.+Andrews+Tendwo+Academy+Kobujoi">Open in Google Maps</a>
-        <a class="btn ghost" id="c-wa" target="_blank" rel="noopener" href="#" hidden>Chat on WhatsApp</a>
-      </div>
-    </div>
-    <form class="stack" id="contact-form" novalidate>
-      <label>Your name<input name="name" autocomplete="name"></label>
-      <div class="row2">
-        <label>Phone number<input name="phone" type="tel" autocomplete="tel"></label>
-        <label>Email<input name="email" type="email" autocomplete="email"></label>
-      </div>
-      <label>Message<textarea name="message" required></textarea></label>
-      <button class="btn" type="submit">Send message</button>
-      <p class="notice" id="contact-ok" hidden>Message sent. We will reply as soon as we can.</p>
-      <p class="notice err" id="contact-err" hidden></p>
-    </form>
-  </div>
-</section>
 </main>
 
 <footer class="site-footer">
-  <div class="wrap">
-    <span>&copy; <span id="year"></span> A.C.K. St. Andrews Tendwo Academy. Godliness is the foundation of knowledge.</span>
-    <a href="/portal">Parent and staff login</a>
+  <div class="wrap footgrid">
+    <div>
+      <a class="foot-brand" href="/"><img src="/logo.png" alt="" width="44" height="51"><span><b>A.C.K. St. Andrews Tendwo Academy</b></span></a>
+      <p class="foot-motto">Godliness is the foundation of knowledge.</p>
+      <p class="foot-small">Sponsored by the Anglican Church of Kenya (A.C.K.)</p>
+    </div>
+    <div>
+      <h3>Explore</h3>
+      <ul><li><a href="/about">About the school</a></li><li><a href="/academics">Academics</a></li><li><a href="/admissions">Admissions</a></li><li><a href="/gallery">Gallery</a></li><li><a href="/news">News and events</a></li><li><a href="/contact">Contact</a></li></ul>
+    </div>
+    <div>
+      <h3>Contact</h3>
+      <ul>
+        <li data-fill="address">P.O. Box 22, Kobujoi, Nandi County</li>
+        <li data-show="phone" hidden><a data-fill="phone" href="#"></a></li>
+        <li data-show="email" hidden><a data-fill="email" href="#"></a></li>
+        <li><a data-fill="map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=A.C.K.+St.+Andrews+Tendwo+Academy+Kobujoi">Find us on Google Maps</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Parents and staff</h3>
+      <ul><li><a href="/portal">Log in to the portal</a></li><li><a href="/admissions">Apply for a place</a></li><li class="foot-small">On a phone, choose Add to Home screen to keep the portal one tap away.</li></ul>
+    </div>
   </div>
+  <div class="footbar"><div class="wrap"><span>&copy; <span id="year"></span> A.C.K. St. Andrews Tendwo Academy</span><span>Godliness is the foundation of knowledge</span></div></div>
 </footer>
 
 <dialog class="lightbox" id="lightbox" aria-label="Photo viewer">

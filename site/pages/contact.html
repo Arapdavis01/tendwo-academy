@@ -1,0 +1,39 @@
+---
+title: Contact | A.C.K. St. Andrews Tendwo Academy
+description: Contact A.C.K. St. Andrews Tendwo Academy, P.O. Box 22, Kobujoi. Send a message or find the school on the map.
+nav: contact
+---
+<section class="page-hero" style="--bg:url('/img/signboard.jpg')">
+  <div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Contact</span></nav>
+  <h1>Contact us</h1><p>We would be glad to hear from you.</p></div>
+</section>
+
+<section class="block">
+  <div class="wrap split">
+    <div>
+      <h2>Visit or write to us</h2>
+      <div class="infocard">
+        <p><b>{{name}}</b><br><span data-fill="address">{{address}}</span></p>
+        <p data-show="phone" hidden>Phone: <a data-fill="phone" href="#"></a></p>
+        <p data-show="email" hidden>Email: <a data-fill="email" href="#"></a></p>
+      </div>
+      <div class="actions">
+        <a class="btn" data-fill="map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=A.C.K.+St.+Andrews+Tendwo+Academy+Kobujoi">Open in Google Maps</a>
+        <a class="btn ghost" data-fill="whatsapp" target="_blank" rel="noopener" href="#" hidden>Chat on WhatsApp</a>
+      </div>
+      <p class="muted" style="margin-top:1.2rem">For admission enquiries you can also use the <a href="/admissions">application form</a>.</p>
+    </div>
+    <form class="stack formcard" id="contact-form" novalidate>
+      <h3>Send us a message</h3>
+      <label>Your name<input name="name" autocomplete="name"></label>
+      <div class="row2">
+        <label>Phone number<input name="phone" type="tel" autocomplete="tel"></label>
+        <label>Email<input name="email" type="email" autocomplete="email"></label>
+      </div>
+      <label>Message<textarea name="message" required></textarea></label>
+      <button class="btn" type="submit">Send message</button>
+      <p class="notice" id="contact-ok" hidden>Message sent. We will reply as soon as we can.</p>
+      <p class="notice err" id="contact-err" hidden></p>
+    </form>
+  </div>
+</section>

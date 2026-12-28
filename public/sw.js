@@ -1,6 +1,6 @@
 // Network first, so staff and parents always see fresh data. Cached pages are used only when offline.
-const CACHE = 'tendwo-v1';
-const SHELL = ['/', '/portal', '/css/styles.css', '/js/site.js', '/js/portal.js', '/logo.png'];
+const CACHE = 'tendwo-v2';
+const SHELL = ['/', '/portal', '/css/styles.css', '/js/site.js', '/js/portal.js', '/logo.png', '/404.html'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));

@@ -64,12 +64,22 @@ The database upgrades itself when the server starts, so an existing Supabase dat
 Demo accounts (after `npm run seed:demo`, password `Demo1234!` for all): director@demo.tendwo, manager@demo.tendwo, principal@demo.tendwo,
 head@demo.tendwo, deputy@demo.tendwo, bursar@demo.tendwo, teacher4@demo.tendwo, security@demo.tendwo, cook@demo.tendwo, parent1@demo.tendwo.
 
+## The public website
+
+The website has seven pages: Home, About, Academics, Admissions, Gallery, News and Contact, plus a 404 page.
+They share one header and footer, so the pages are built from templates:
+
+- Edit the page text in `site/pages/*.html` and the shared header and footer in `site/layout.html`.
+- Then run `npm run build:site`. This writes the finished pages into `public/`. Commit both folders.
+- Do not edit `public/*.html` directly, because the next build overwrites it.
+- The subject lists on the Academics page come from `server/school.json`.
+
 ## Replace before going live
 - `server/school.json`: phone, email and WhatsApp number (digits, e.g. 2547XXXXXXXX). While phone and email are empty they stay hidden on the website.
   The class list (PP1, PP2, Grade 1 to 9), subjects and tests are in the same file.
 - `public/logo.png`, `public/logo-192.png`, `public/logo-512.png`: these are a temporary emblem. Replace them with the school crest.
-- `public/img/`: the school photos. Replace or add photos, and add a matching button in the Gallery section of `public/index.html`.
-- `public/index.html`: the wording. The vision, mission and mottos are copied from the school notice board.
+- `public/img/`: the school photos. Replace or add photos, and add a matching button in `site/pages/gallery.html`, then run `npm run build:site`.
+- `site/pages/`: the wording of each page. The vision, mission and mottos are copied from the school notice board.
 - Marks cut-offs for levels: `level()` near the top of `public/js/portal.js` (EE 75+, ME 50+, AE 30+, BE below).
 - Older databases that used "Class 1" to "Class 7" are renamed to "Grade 1" to "Grade 7" automatically on start, keeping all records.
 
