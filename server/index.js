@@ -18,6 +18,12 @@ app.use((req, res, next) => {
   next();
 });
 
+// The server opens its port straight away and sets up the database in the background. If the database is slow or
+// unreachable, the website still loads, the problem is written to the logs, and /api/health reports it.
+let ready = false, startError = null;
+app.get('/api/health', (req, res) => res.status(startError ? 503 : 200).json({ ok: !startError, ready, ...(startError ? { error: 'The database is not reachable.' } : {}) }));
+app.use('/api', (req, res, next) => (ready ? next() : res.status(503).json({ error: 'The school system is starting up. Please try again in a moment.' })));
+
 app.use('/api', loadUser);
 app.use('/api', require('./public'));
 app.use('/api/auth', authRouter);
@@ -41,10 +47,27 @@ app.use((err, req, res, next) => {
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
-init().then(loadPermissions).then(() => {
-  setInterval(() => loadPermissions().catch((e) => console.error('permission refresh failed:', e.message)), 30000).unref();
-  return app.listen(PORT, HOST, () => {
-  console.log(`Tendwo Academy is running at http://localhost:${PORT}`);
-  console.log(`Staff and parent portal: http://localhost:${PORT}/portal`);
-  });
-}).catch((e) => { console.error('Could not start. Check DATABASE_URL.\n', e.message); process.exit(1); });
+
+async function start() {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      console.log(`Connecting to the database (attempt ${attempt})...`);
+      await init();
+      await loadPermissions();
+      ready = true; startError = null;
+      console.log('Database ready. The school system is running.');
+      setInterval(() => loadPermissions().catch((e) => console.error('permission refresh failed:', e.message)), 30000).unref();
+      return;
+    } catch (e) {
+      startError = e.message;
+      console.error(`Database start failed (attempt ${attempt}): ${e.message}`);
+      console.error('Check DATABASE_URL on Render and that the Supabase project is not paused.');
+      await new Promise((r) => setTimeout(r, Math.min(30000, attempt * 5000)));
+    }
+  }
+}
+
+app.listen(PORT, HOST, () => {
+  console.log(`Tendwo Academy is listening on port ${PORT}`);
+  start();
+});

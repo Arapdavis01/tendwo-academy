@@ -10,7 +10,12 @@ const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_SSL === 'false' ? false : { rejectUnauthorized: false },
   max: 5,
+  connectionTimeoutMillis: 15000, // give up after 15 seconds instead of waiting forever
+  idleTimeoutMillis: 30000,
+  keepAlive: true,
 });
+// Without this listener, a dropped idle connection (Supabase closes them) would crash the whole server.
+pool.on('error', (e) => console.error('Database connection error:', e.message));
 
 // Small query helpers. Write SQL with ? placeholders; they become $1, $2 ... for Postgres.
 const toPg = (sql) => { let i = 0; return sql.replace(/\?/g, () => '$' + (++i)); };
@@ -128,8 +133,10 @@ const subjectsFor = (className) => school.subjects[bandFor(className)];
 
 // Runs once at start-up: creates tables, classes and the first administrator.
 async function init() {
+  console.log('Setting up the database tables...');
   await pool.query(SCHEMA);
   await pool.query(MIGRATE);
+  console.log('Securing the tables...');
   // Supabase exposes public tables through its own REST API. Row Level Security with no policies
   // blocks that route completely. This server connects as the database owner, so it is not affected.
   for (const t of TABLES) await pool.query(`ALTER TABLE ${t} ENABLE ROW LEVEL SECURITY`);
