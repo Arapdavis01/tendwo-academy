@@ -101,13 +101,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--green-2); outlin
 @media (prefers-color-scheme: dark) { .tag { color: var(--sun); } }
 
 /* ===== Portal ===== */
-.login-page { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem 1rem; background-color: var(--green);
-  background-image: linear-gradient(180deg, rgba(8, 40, 37, .72), rgba(8, 40, 37, .92)), url('/img/courtyard.jpg'); background-size: cover; background-position: center; }
-.login-box { width: 100%; max-width: 420px; }
-.login-head { display: flex; flex-direction: column; align-items: center; gap: .5rem; margin-bottom: 1.2rem; color: #fff; text-decoration: none; font: 700 1.3rem var(--display); text-align: center; }
-.login-head img { height: 88px; width: auto; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .4)); }
-.login-box .card { border: 0; padding: 1.8rem; box-shadow: 0 26px 60px rgba(0, 0, 0, .4); }
-.login-back { display: block; margin-top: 1rem; color: #fff; text-align: center; }
+
 .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.4rem; }
 .app { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
 main.view { padding: clamp(1rem, 3vw, 2rem); max-width: 1000px; width: 100%; min-width: 0; }
@@ -340,3 +334,45 @@ dialog.lightbox::backdrop { background: rgba(0, 0, 0, .85); }
 @media (max-width: 560px) { .footgrid { grid-template-columns: 1fr; } }
 .gallery-3 { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 640px) { .gallery-3 { grid-template-columns: 1fr; } }
+
+/* ===== Login page ===== */
+.login-split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 100vh; }
+.login-art { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: 2.4rem clamp(1.5rem, 4vw, 3.5rem); color: #fff;
+  background-color: var(--green); background-size: cover; background-position: center; background-image: linear-gradient(165deg, rgba(8, 40, 37, .9), rgba(8, 40, 37, .68)), var(--bg); }
+.login-brand { display: flex; align-items: center; gap: .8rem; color: #fff; text-decoration: none; }
+.login-brand img { width: 52px; height: auto; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .35)); }
+.login-brand b { display: block; font: 700 1.15rem/1.25 var(--display); } .login-brand small { opacity: .8; }
+.login-art-copy h2 { margin-bottom: 1rem; color: #fff; font-size: clamp(1.6rem, 2.6vw, 2.2rem); }
+.art-list { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; }
+.art-list li { position: relative; padding-left: 1.7rem; color: rgba(255, 255, 255, .92); }
+.art-list li::before { content: ''; position: absolute; left: .1rem; top: .45rem; width: .8rem; height: .45rem; border-left: 3px solid var(--sun); border-bottom: 3px solid var(--sun); transform: rotate(-45deg); }
+.login-motto { margin: 0; font-style: italic; opacity: .85; }
+.login-panel { display: grid; place-items: center; padding: 2rem 1.25rem; background: var(--chalk); }
+.login-card { width: 100%; max-width: 440px; padding: clamp(1.4rem, 4vw, 2.2rem); background: var(--paper); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 20px 50px rgba(8, 40, 37, .12); }
+.login-card h1 { margin-bottom: .3rem; font-size: 1.8rem; }
+.login-card .stack { margin-top: 1.1rem; }
+.whatuse { margin-top: 1.1rem; padding: .7rem .9rem; background: var(--sky); border-radius: 10px; font-size: .94rem; }
+.whatuse summary { cursor: pointer; font-weight: 600; }
+.whatuse dl { margin: .7rem 0 0; } .whatuse dt { margin-top: .5rem; font-weight: 600; } .whatuse dd { margin: 0; color: var(--muted); }
+.login-card .help { margin: 1.1rem 0 0; font-size: .94rem; color: var(--muted); }
+.linkbtn.big { font-size: .95rem; }
+.login-back { display: inline-block; margin-top: 1rem; font-size: .94rem; }
+@media (max-width: 900px) {
+  .login-split { grid-template-columns: minmax(0, 1fr); min-height: 100vh; }
+  .login-art { padding: 1.1rem 1.25rem; } .login-art-copy, .login-motto { display: none; }
+  .login-panel { align-items: start; padding-top: 1.4rem; }
+}
+.editdlg { width: min(560px, 94vw); padding: 1.5rem; border: 0; border-radius: 14px; background: var(--paper); color: var(--ink); box-shadow: 0 24px 60px rgba(0, 0, 0, .35); }
+.editdlg::backdrop { background: rgba(0, 0, 0, .55); }
+.editdlg h3 { margin: 0; }
+/* shared header brand shows the full school name */
+.brand-text b { font-size: .98rem; line-height: 1.2; }
+.side .brand-text b { font-size: .9rem; }
+@media (max-width: 1100px) {
+  .menu { display: block; }
+  .top nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; padding: .4rem 1.25rem 1rem; background: var(--chalk); border-bottom: 1px solid var(--line); box-shadow: 0 14px 24px rgba(8, 40, 37, .12); }
+  .top nav.open { display: flex; }
+  .top nav a { padding: .85rem 0; border-bottom: 1px solid var(--line); box-shadow: none !important; }
+  .top nav a[aria-current="page"] { color: var(--green-2); border-bottom-color: var(--sun); }
+  .nav-login { display: block; }
+}

@@ -35,7 +35,7 @@ db.tx = async (fn) => {
 };
 
 const TABLES = ['classes', 'users', 'students', 'results', 'attendance', 'fee_entries', 'news', 'applications', 'messages',
-  'suppliers', 'purchases', 'store_items', 'store_moves', 'visitors', 'incidents', 'staff_attendance', 'audit_log', 'role_permissions'];
+  'suppliers', 'purchases', 'store_items', 'store_moves', 'visitors', 'incidents', 'staff_attendance', 'audit_log', 'role_permissions', 'password_requests'];
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS classes (
   id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY, name TEXT UNIQUE NOT NULL, sort INTEGER NOT NULL DEFAULT 0);
@@ -96,6 +96,9 @@ CREATE TABLE IF NOT EXISTS incidents (
 CREATE TABLE IF NOT EXISTS staff_attendance (
   id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   date TEXT NOT NULL, status TEXT NOT NULL CHECK (status IN ('P','A','L','V')), UNIQUE (user_id, date));
+CREATE TABLE IF NOT EXISTS password_requests (
+  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY, identifier TEXT NOT NULL, contact TEXT,
+  user_id INTEGER REFERENCES users(id) ON DELETE SET NULL, handled INTEGER NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS role_permissions (
   role TEXT NOT NULL, permission TEXT NOT NULL, allowed BOOLEAN NOT NULL, PRIMARY KEY (role, permission));
 CREATE TABLE IF NOT EXISTS audit_log (
@@ -109,6 +112,13 @@ const MIGRATE = `
 ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;
 ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN (${roleList}));
 ALTER TABLE users ADD COLUMN IF NOT EXISTS job_title TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS id_number TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS staff_no TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS tsc_no TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 0;
+CREATE UNIQUE INDEX IF NOT EXISTS users_staff_no_uq ON users (upper(replace(staff_no, ' ', ''))) WHERE staff_no IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS users_tsc_no_uq ON users (upper(replace(tsc_no, ' ', ''))) WHERE tsc_no IS NOT NULL;
+CREATE INDEX IF NOT EXISTS users_id_number_ix ON users (upper(replace(id_number, ' ', ''))) WHERE id_number IS NOT NULL;
 `;
 
 // Phone numbers are stored as 2547XXXXXXXX so "0712 345 678" and "+254712345678" match.
@@ -121,6 +131,8 @@ function normPhone(p) {
   if (d.length === 9) return '254' + d;
   return d;
 }
+// ID, staff, TSC and admission numbers are compared without spaces and ignoring upper/lower case.
+const normKey = (v) => (v && String(v).trim() ? String(v).trim().replace(/\s+/g, '').toUpperCase() : null);
 const normEmail = (e) => (e && String(e).trim() ? String(e).trim().toLowerCase() : null);
 
 function bandFor(className) {
@@ -155,4 +167,4 @@ async function init() {
   }
 }
 
-module.exports = { db, pool, init, school, normPhone, normEmail, bandFor, subjectsFor };
+module.exports = { db, pool, init, school, normPhone, normEmail, normKey, bandFor, subjectsFor };

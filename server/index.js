@@ -38,7 +38,7 @@ app.use(express.static(PUBLIC, { extensions: ['html'] }));
 app.use((req, res) => res.status(404).sendFile(path.join(PUBLIC, '404.html')));
 
 app.use((err, req, res, next) => {
-  if (err.code === '23505') return res.status(409).json({ error: 'That already exists (for example the same admission number, email or phone number).' });
+  if (err.code === '23505') return res.status(409).json({ error: 'That already exists (for example the same admission number, email, phone, staff number or TSC number).' });
   if (err.code === '23503' || err.code === '22P02' || err.code === '22003') return res.status(400).json({ error: 'Some of the information sent is not valid.' });
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'The request could not be read.' });
   console.error(err);

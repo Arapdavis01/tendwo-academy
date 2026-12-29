@@ -33,6 +33,23 @@ git push -u origin main
 ```
 `.gitignore` already keeps `node_modules`, `.env` and the `data` folder (the database) out of GitHub.
 
+## Signing in
+
+There is one sign-in page for everyone (`/portal`). The portal works out the person's role from the account, so there are no separate buttons for parents, teachers or staff.
+
+| Who | Can sign in with |
+| --- | --- |
+| Parents | A child's admission number, their own ID number, email or phone number |
+| Teachers (and head teacher, principal, deputy) | TSC number, staff number, ID number or email |
+| Support staff and management | Staff number, ID number or email |
+
+Numbers are matched without spaces and ignoring capital letters. The school office enters each person's ID, staff and TSC numbers under **Staff and parents** (Add an account, or Edit).
+
+- **Forgot password:** the person sends a request from the login page. The office sees it on the Overview and at the top of Staff and parents, resets the password and gives them the new temporary password. There is no email or SMS yet.
+- **Sessions:** signing in lasts 7 days on a device. When a password is changed or reset, every older session is signed out.
+- **Login activity:** successful and failed sign-ins are in the Activity log (quick filters at the top). Identifiers in failed attempts are shortened.
+- **Support contact:** the login page shows the school phone and email once they are filled in `server/school.json`.
+
 ## Accounts and roles
 
 | Role | What they do in the system |
@@ -61,7 +78,7 @@ discipline records, staff attendance, finance summary, and an activity log of wh
 
 The database upgrades itself when the server starts, so an existing Supabase database keeps all its data.
 
-Demo accounts (after `npm run seed:demo`, password `Demo1234!` for all): director@demo.tendwo, manager@demo.tendwo, principal@demo.tendwo,
+Demo accounts (after `npm run seed:demo`, password `Demo1234!` for all; teachers can also use TSC100200, staff S001, parents a child admission number such as 101): director@demo.tendwo, manager@demo.tendwo, principal@demo.tendwo,
 head@demo.tendwo, deputy@demo.tendwo, bursar@demo.tendwo, teacher4@demo.tendwo, security@demo.tendwo, cook@demo.tendwo, parent1@demo.tendwo.
 
 ## The public website

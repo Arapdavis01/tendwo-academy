@@ -66,7 +66,16 @@ const { db, init, pool, subjectsFor, school } = require('./db');
     await item('Chalk boxes', 'Stationery', 'boxes', 12, 5); await item('Detergent', 'Cleaning', 'litres', 8, 10);
     await t.run("INSERT INTO visitors (name, phone, purpose, visiting, recorded_by) VALUES ('Grace Chebet', '254700555666', 'Collect report form', 'Class teacher', 1)");
   });
+  // Sign-in identifiers for the demo accounts: [email, ID number, staff number, TSC number]
+  for (const [email, idn, staff, tsc] of [
+    ['teacher4@demo.tendwo', '30000001', 'T001', 'TSC100200'], ['teacher.pp2@demo.tendwo', '30000002', 'T002', 'TSC100201'],
+    ['parent1@demo.tendwo', '22222221', null, null], ['director@demo.tendwo', '10000001', 'D001', null], ['manager@demo.tendwo', '10000002', 'M001', null],
+    ['principal@demo.tendwo', '10000003', 'P001', 'TSC200100'], ['head@demo.tendwo', '10000004', 'H001', 'TSC200101'], ['deputy@demo.tendwo', '10000005', 'DH001', 'TSC200102'],
+    ['bursar@demo.tendwo', '10000006', 'B001', null], ['security@demo.tendwo', '33333331', 'S001', null], ['cook@demo.tendwo', '33333332', 'S002', null],
+  ]) await db.run('UPDATE users SET id_number = ?, staff_no = ?, tsc_no = ? WHERE email = ?', idn, staff, tsc, email);
+  await db.run("UPDATE users SET id_number = '22222222' WHERE phone = '254711000002'");
   console.log('Demo data loaded. Password for every demo account: Demo1234!');
+  console.log('  Sign in with email, ID number (e.g. 30000001), staff number (T001), TSC number (TSC100200) or a child admission number (101).');
   console.log('  director@demo.tendwo  manager@demo.tendwo  principal@demo.tendwo  head@demo.tendwo  deputy@demo.tendwo  bursar@demo.tendwo');
   console.log('  teacher4@demo.tendwo  security@demo.tendwo  cook@demo.tendwo  parent1@demo.tendwo (or phone 0711000001)');
 })().catch((e) => { console.error(e); process.exitCode = 1; }).finally(() => pool.end());

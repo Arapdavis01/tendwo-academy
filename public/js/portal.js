@@ -12,6 +12,9 @@ const opts = (arr, sel = '', v = 'id', l = 'name') => arr.map((o) => `<option va
 const strOpts = (arr, sel = '') => arr.map((o) => `<option${o === sel ? ' selected' : ''}>${esc(o)}</option>`).join('');
 const termOpts = (sel, all) => (all ? `<option value="0"${sel == 0 ? ' selected' : ''}>All terms</option>` : '') + [1, 2, 3].map((t) => `<option value="${t}"${t == sel ? ' selected' : ''}>Term ${t}</option>`).join('');
 const contact = (p) => (p.phone ? `+${esc(p.phone)}` : esc(p.email || ''));
+// Everything a person can sign in with, one per line
+const loginIds = (u) => [u.email, u.phone && '+' + u.phone, u.id_number && 'ID ' + u.id_number, u.staff_no && 'Staff no. ' + u.staff_no, u.tsc_no && 'TSC ' + u.tsc_no].filter(Boolean).map(esc).join('<br>');
+const TSC_ROLES = ['teacher', 'principal', 'headteacher', 'deputy'];
 const badge = (s) => `<span class="badge st-${esc(String(s).replace(/\s/g, ''))}">${esc(s)}</span>`;
 const empty = (msg) => `<p class="empty">${msg}</p>`;
 
@@ -101,23 +104,62 @@ async function signOut() { await api('/auth/logout', { method: 'POST' }).catch((
 
 /* ---------- Sign in ---------- */
 function showLogin(msg) {
-  document.title = 'Sign in | Tendwo Academy';
-  root.innerHTML = `<div class="login-page"><div class="login-box">
-    <a class="login-head" href="/"><img src="/logo.png" alt="" width="76" height="88">Tendwo Academy</a>
-    <div class="card"><h1 style="font-size:1.7rem">Sign in</h1>
-      <p class="muted">Parents, teachers and school staff.</p>
+  document.title = 'Sign in | A.C.K. St. Andrews Tendwo Academy';
+  root.innerHTML = `<div class="login-split">
+    <aside class="login-art" style="--bg:url('/img/courtyard.jpg')">
+      <a class="login-brand" href="/"><img src="/logo.png" alt="" width="52" height="60"><span><b>A.C.K. St. Andrews Tendwo Academy</b><small>Kobujoi, Nandi County</small></span></a>
+      <div class="login-art-copy">
+        <h2>Welcome to the school portal</h2>
+        <ul class="art-list"><li>Parents follow marks, attendance and fees</li><li>Teachers take attendance and enter marks</li><li>Staff and school management run the school day</li></ul>
+      </div>
+      <p class="login-motto">Godliness is the foundation of knowledge.</p>
+    </aside>
+    <section class="login-panel"><div class="login-card">
+      <h1>Sign in</h1>
+      <p class="muted">One sign-in for everyone. The portal works out who you are.</p>
       ${msg ? `<p class="notice err">${esc(msg)}</p>` : ''}
       <form class="stack" id="lf">
-        <label>Phone number or email<input name="identifier" autocomplete="username" required></label>
+        <label>Email, ID number, admission number, staff number or TSC number<input name="identifier" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
         ${pw('Password', 'password', 'current-password')}
         <p class="notice err" id="le" hidden></p>
         <button class="btn" type="submit">Sign in</button>
-      </form></div>
-    <a class="login-back" href="/">Back to the school website</a></div></div>`;
+      </form>
+      <details class="whatuse"><summary>What can I sign in with?</summary>
+        <dl><dt>Parents</dt><dd>A child's admission number, your ID number or your email</dd>
+        <dt>Teachers</dt><dd>TSC number, staff number, ID number or email</dd>
+        <dt>Support staff</dt><dd>Staff number, ID number or email</dd></dl></details>
+      <div class="help">
+        <button type="button" class="linkbtn big" id="forgot-open" aria-expanded="false">Forgot your password?</button>
+        <form class="stack" id="ff" hidden>
+          <p class="muted">Tell the school office who you are. They will send you a new temporary password.</p>
+          <label>The email, ID number, admission number, staff number or TSC number you sign in with<input name="identifier" autocapitalize="none" spellcheck="false" required></label>
+          <label>A phone number the school can reach you on (optional)<input name="contact" type="tel" autocomplete="tel"></label>
+          <p class="notice err" id="fe" hidden></p>
+          <button class="btn ghost" type="submit">Send request to the school office</button>
+        </form>
+        <p class="notice" id="fok" hidden>Request sent. The school office will contact you with a new temporary password.</p>
+      </div>
+      <p class="help" id="support">Need help signing in? Contact the school office.</p>
+      <a class="login-back" href="/">Back to the school website</a>
+    </div></section></div>`;
+  fetch('/api/school').then((r) => r.json()).then((s) => {
+    const bits = [s.phone && `call <a href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${esc(s.phone)}</a>`, s.email && `email <a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`].filter(Boolean);
+    if (bits.length) $('#support').innerHTML = 'Need help signing in? ' + bits.join(' or ') + '.';
+  }).catch(() => {});
   $('#lf').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = $('button[type=submit]', e.target), err = $('#le'); err.hidden = true; btn.disabled = true;
     try { state.user = (await api('/auth/login', { method: 'POST', body: fd(e.target) })).user; renderApp(); }
+    catch (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; }
+  });
+  $('#forgot-open').addEventListener('click', (e) => {
+    const f = $('#ff'), open = f.hidden; f.hidden = !open; e.target.setAttribute('aria-expanded', String(open));
+    if (open) { const typed = $('#lf [name=identifier]').value; if (typed) $('#ff [name=identifier]').value = typed; $('#ff [name=identifier]').focus(); }
+  });
+  $('#ff').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('button[type=submit]', e.target), err = $('#fe'); err.hidden = true; btn.disabled = true;
+    try { await api('/auth/forgot', { method: 'POST', body: fd(e.target) }); e.target.hidden = true; $('#forgot-open').hidden = true; $('#fok').hidden = false; }
     catch (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; }
   });
 }
@@ -155,7 +197,7 @@ function renderApp() {
     <button type="button" class="navhead" data-group="${g}" aria-expanded="${!closed.includes(g)}">${g}${CHEVRON}</button>
     <div class="navlinks"${closed.includes(g) ? ' hidden' : ''}>${state.items.filter((i) => i[3] === g).map(([k, l]) => `<a href="#/${k}" data-k="${k}">${navIcon(k)}<span>${l}</span></a>`).join('')}</div></section>`).join('');
   root.innerHTML = `<div class="app">
-    <aside class="side"><a class="brand" href="/"><img src="/logo.png" alt="" width="40" height="46"><span class="brand-text"><b>Tendwo Academy</b><small>School portal</small></span></a>
+    <aside class="side"><a class="brand" href="/"><img src="/logo.png" alt="" width="40" height="46"><span class="brand-text"><b>A.C.K. St. Andrews Tendwo Academy</b><small>School portal</small></span></a>
       <nav aria-label="Portal">${links}<button type="button" class="navout" data-signout>${LOGOUT}<span>Sign out</span></button></nav>
       <div class="who"><div class="whocard"><span class="avatar" aria-hidden="true">${esc(initials(state.user.name))}</span>
         <span class="whoinfo"><b>${esc(state.user.name)}</b><span>${esc(state.user.job_title || state.user.role_label)}</span></span></div>
@@ -186,7 +228,7 @@ const reload = () => route();
 async function account(el) {
   el.innerHTML = `<h1>Account</h1>
     ${state.user.must_change ? '<p class="notice err">Choose a new password before you continue.</p>' : ''}
-    <div class="card" style="max-width:420px"><p><b>${esc(state.user.name)}</b><br><span class="muted">${esc(state.user.role_label)}${state.user.job_title ? ', ' + esc(state.user.job_title) : ''}<br>${contact(state.user)}</span></p>
+    <div class="card" style="max-width:420px"><p><b>${esc(state.user.name)}</b><br><span class="muted">${esc(state.user.role_label)}${state.user.job_title ? ', ' + esc(state.user.job_title) : ''}<br>${loginIds(state.user)}</span></p>
     <h2 style="margin-top:1rem">Change password</h2>
     <form class="stack" id="pf">
       ${pw('Current password', 'current', 'current-password')}
@@ -270,37 +312,64 @@ async function students(el) {
 
 async function people(el, note) {
   const manage = can('people.manage'), mayTouch = (u) => manage && state.user.creatable.includes(u.role);
-  const [users, classes] = await Promise.all([api('/admin/users'), api('/admin/classes')]);
+  const [users, classes, requests] = await Promise.all([api('/admin/users'), api('/admin/classes'), manage ? api('/admin/password-requests') : []]);
   const detail = (u) => u.role === 'teacher'
     ? (mayTouch(u) ? `<select data-uid="${u.id}" aria-label="Class for ${esc(u.name)}"><option value="">No class</option>${opts(classes, u.class_id)}</select>` : esc(u.class_name || 'No class'))
     : u.role === 'parent' ? `${u.children} ${u.children === 1 ? 'child' : 'children'}` : esc(u.job_title || '');
-  const table = (rows) => `<div class="tablewrap"><table><thead><tr><th>Name</th><th>Role or class</th><th>Login</th>${manage ? '<th></th>' : ''}</tr></thead><tbody>
-    ${rows.map((u) => `<tr><td>${esc(u.name)}${u.active ? '' : ' <small class="muted">(inactive)</small>'}</td><td>${detail(u)}</td><td>${contact(u)}</td>
-      ${manage ? `<td>${mayTouch(u) ? `<button class="btn ghost small" data-reset="${u.id}" data-n="${esc(u.name)}">Reset password</button>
+  const table = (rows) => `<div class="tablewrap"><table><thead><tr><th>Name</th><th>Role or class</th><th>Sign-in details</th>${manage ? '<th></th>' : ''}</tr></thead><tbody>
+    ${rows.map((u) => `<tr><td>${esc(u.name)}${u.active ? '' : ' <small class="muted">(inactive)</small>'}</td><td>${detail(u)}</td><td><small>${loginIds(u)}</small></td>
+      ${manage ? `<td>${mayTouch(u) ? `<button class="btn ghost small" data-edit="${u.id}">Edit</button>
+        <button class="btn ghost small" data-reset="${u.id}" data-n="${esc(u.name)}">Reset password</button>
         ${u.id !== state.user.id ? `<button class="btn ghost small" data-act="${u.id}" data-on="${u.active ? 1 : 0}">${u.active ? 'Deactivate' : 'Activate'}</button>` : ''}` : ''}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
   const groups = ROLE_ORDER.map((r) => [r, users.filter((u) => u.role === r)]).filter(([, rows]) => rows.length);
+  const open = requests.filter((r) => !r.handled);
+  const fields = (p) => `<div class="row2"><label>Phone number<input name="phone" type="tel" placeholder="0712 345 678"></label><label>Email<input name="email" type="email"></label></div>
+      <div class="row2"><label>ID number<input name="id_number"></label><label id="${p}sn">Staff number<input name="staff_no"></label></div>
+      <label id="${p}tsc">TSC number<input name="tsc_no"></label>
+      <label id="${p}jt">Job title (for example Security guard, Cook, Accountant)<input name="job_title"></label>`;
   el.innerHTML = `<h1>Staff and parents</h1>${note ? `<p class="notice">${note}</p>` : ''}
+    ${open.length ? `<h2>Password help requests <span class="badge st-Requested">${open.length}</span></h2>
+      <div class="tablewrap"><table><thead><tr><th>When</th><th>They typed</th><th>Account found</th><th>Contact</th><th></th></tr></thead><tbody>
+      ${open.map((r) => `<tr><td>${esc(fmtTime(r.created_at))}</td><td>${esc(r.identifier)}</td>
+        <td>${r.user_name ? `${esc(r.user_name)}<br><small class="muted">${esc(ROLE_LABEL[r.user_role] || '')}</small>` : '<small class="muted">No account matches. Check the spelling.</small>'}</td>
+        <td>${esc(r.contact || '')}</td>
+        <td>${r.user_id && state.user.creatable.includes(r.user_role) ? `<button class="btn small" data-reset="${r.user_id}" data-n="${esc(r.user_name)}">Reset password</button> ` : ''}<button class="btn ghost small" data-rdone="${r.id}">Mark as done</button></td></tr>`).join('')}</tbody></table></div>` : ''}
     ${manage ? `<details class="add"><summary>Add an account</summary><form class="stack" id="uf">
       <div class="row2"><label>Full name<input name="name" required></label>
         <label>Role<select name="role" id="role">${state.user.creatable.map((r) => `<option value="${r}">${ROLE_LABEL[r]}</option>`).join('')}</select></label></div>
-      <div class="row2"><label>Phone number<input name="phone" type="tel" placeholder="0712 345 678"></label><label>Email<input name="email" type="email"></label></div>
-      <label id="jt">Job title (for example Security guard, Cook, Accountant)<input name="job_title"></label>
+      ${fields('a')}
       <label id="cl" hidden>Class taught<select name="class_id"><option value="">None</option>${opts(classes)}</select></label>
-      <button class="btn" type="submit">Create account</button></form></details>` : ''}
+      <p class="muted">Enter at least one way to sign in. Parents can also sign in with any of their children's admission numbers once the children are linked.</p>
+      <button class="btn" type="submit">Create account</button></form></details>
+    <dialog class="editdlg" id="ed"><form class="stack" id="edf"><h3 id="edt">Edit account</h3>
+      <label>Full name<input name="name" required></label>${fields('e')}
+      <div class="actions"><button class="btn" type="submit">Save changes</button><button class="btn ghost" type="button" data-close>Cancel</button></div></form></dialog>` : ''}
     ${groups.map(([r, rows]) => `<h2>${ROLE_PLURAL[r]}</h2>${table(rows)}`).join('') || empty('Nobody added yet.')}`;
-  if (manage) {
-    const sync = () => { const r = $('#role').value; $('#cl').hidden = r !== 'teacher'; $('#jt').hidden = r === 'parent' || r === 'teacher'; };
-    $('#role').addEventListener('change', sync); sync();
-    $('#uf').addEventListener('submit', (e) => { e.preventDefault(); act($('button', e.target), async () => {
-      const d = fd(e.target), r = await api('/admin/users', { method: 'POST', body: d });
-      people(el, `Account created for ${esc(d.name)}. Temporary password: <b>${esc(r.temp_password)}</b>. Give it to them privately. They must choose a new one at first sign-in.`); }); });
-    $$('[data-uid]', el).forEach((s) => s.addEventListener('change', () => act(s, async () => { await api('/admin/users/' + s.dataset.uid, { method: 'PUT', body: { class_id: s.value } }); toast('Class saved.'); })));
-    $$('[data-reset]', el).forEach((b) => b.addEventListener('click', () => { if (!confirm('Reset the password for ' + b.dataset.n + '?')) return;
-      act(b, async () => { const r = await api('/admin/users/' + b.dataset.reset, { method: 'PUT', body: { reset: true } });
-        people(el, `New temporary password for ${esc(b.dataset.n)}: <b>${esc(r.temp_password)}</b>`); }); }));
-    $$('[data-act]', el).forEach((b) => b.addEventListener('click', () => act(b, async () => {
-      await api('/admin/users/' + b.dataset.act, { method: 'PUT', body: { active: b.dataset.on !== '1' } }); reload(); })));
-  }
+  if (!manage) return;
+  const showFor = (p, role) => { $('#' + p + 'sn').hidden = role === 'parent'; $('#' + p + 'tsc').hidden = !TSC_ROLES.includes(role); $('#' + p + 'jt').hidden = role === 'parent' || role === 'teacher'; };
+  const sync = () => { const r = $('#role').value; $('#cl').hidden = r !== 'teacher'; showFor('a', r); };
+  $('#role').addEventListener('change', sync); sync();
+  $('#uf').addEventListener('submit', (e) => { e.preventDefault(); act($('button', e.target), async () => {
+    const d = fd(e.target), r = await api('/admin/users', { method: 'POST', body: d });
+    people(el, `Account created for ${esc(d.name)}. Temporary password: <b>${esc(r.temp_password)}</b>. Give it to them privately. They must choose a new one at first sign-in.`); }); });
+  let editing = null;
+  $$('[data-edit]', el).forEach((b) => b.addEventListener('click', () => {
+    const u = users.find((x) => x.id == b.dataset.edit), f = $('#edf').elements; editing = u;
+    $('#edt').textContent = 'Edit ' + ROLE_LABEL[u.role] + ' account'; showFor('e', u.role);
+    f.name.value = u.name; f.phone.value = u.phone ? '+' + u.phone : ''; f.email.value = u.email || ''; f.id_number.value = u.id_number || '';
+    f.staff_no.value = u.staff_no || ''; f.tsc_no.value = u.tsc_no || ''; f.job_title.value = u.job_title || ''; $('#ed').showModal();
+  }));
+  $('#ed').addEventListener('click', (e) => { if (e.target === $('#ed') || e.target.closest('[data-close]')) $('#ed').close(); });
+  $('#edf').addEventListener('submit', (e) => { e.preventDefault(); act($('button[type=submit]', e.target), async () => {
+    const d = fd(e.target); if (editing.role === 'parent') { delete d.staff_no; delete d.tsc_no; delete d.job_title; } else if (!TSC_ROLES.includes(editing.role)) delete d.tsc_no;
+    await api('/admin/users/' + editing.id, { method: 'PUT', body: d }); $('#ed').close(); toast('Details saved.'); reload(); }); });
+  $$('[data-uid]', el).forEach((s) => s.addEventListener('change', () => act(s, async () => { await api('/admin/users/' + s.dataset.uid, { method: 'PUT', body: { class_id: s.value } }); toast('Class saved.'); })));
+  $$('[data-reset]', el).forEach((b) => b.addEventListener('click', () => { if (!confirm('Reset the password for ' + b.dataset.n + '? They will be signed out everywhere.')) return;
+    act(b, async () => { const r = await api('/admin/users/' + b.dataset.reset, { method: 'PUT', body: { reset: true } });
+      people(el, `New temporary password for ${esc(b.dataset.n)}: <b>${esc(r.temp_password)}</b>. Give it to them privately.`); }); }));
+  $$('[data-rdone]', el).forEach((b) => b.addEventListener('click', () => act(b, async () => { await api('/admin/password-requests/' + b.dataset.rdone, { method: 'PATCH', body: {} }); reload(); })));
+  $$('[data-act]', el).forEach((b) => b.addEventListener('click', () => act(b, async () => {
+    await api('/admin/users/' + b.dataset.act, { method: 'PUT', body: { active: b.dataset.on !== '1' } }); reload(); })));
 }
 
 async function messages(el) {
@@ -667,12 +736,16 @@ async function roles(el) {
 
 async function audit(el) {
   el.innerHTML = `<h1>Activity log</h1><p class="muted">Who did what, and when. The latest 200 entries.</p>
+    <div class="tabs" id="afilter" role="group" aria-label="Quick filters">
+      <button type="button" data-q="" aria-pressed="true">Everything</button><button type="button" data-q="login" aria-pressed="false">Sign-ins</button>
+      <button type="button" data-q="login_failed" aria-pressed="false">Failed sign-ins</button><button type="button" data-q="password" aria-pressed="false">Password changes</button></div>
     <div class="toolbar"><label>Search<input id="aq" placeholder="Name, action or detail"></label></div><div class="tablewrap" id="at"></div>`;
   const load = async () => {
     const rows = await api('/audit?q=' + encodeURIComponent($('#aq').value));
     $('#at').innerHTML = rows.length ? `<table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(fmtTime(r.created_at))}</td>
       <td>${esc(r.user_name || 'Not signed in')}${r.role ? `<br><small class="muted">${esc(ROLE_LABEL[r.role] || r.role)}</small>` : ''}</td><td>${esc(r.action.replace(/_/g, ' '))}</td><td>${esc(r.detail || '')}</td></tr>`).join('')}</tbody></table>` : empty('Nothing found.');
   };
+  $$('#afilter button').forEach((b) => b.addEventListener('click', () => { $$('#afilter button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); $('#aq').value = b.dataset.q; load().catch((e) => toast(e.message, true)); }));
   let timer; $('#aq').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => load().catch((e) => toast(e.message, true)), 300); });
   await load();
 }

@@ -25,6 +25,7 @@ router.get('/overview', requirePerm('dashboard'), async (req, res) => {
     tiles.push({ label: 'Staff accounts', value: await n("SELECT COUNT(*)::int FROM users WHERE active = 1 AND role NOT IN ('parent','admin')") });
     tiles.push({ label: 'Parent accounts', value: await n("SELECT COUNT(*)::int FROM users WHERE active = 1 AND role = 'parent'") });
   }
+  if (can(u, 'people.manage')) tiles.push({ label: 'Password help requests', value: await n('SELECT COUNT(*)::int FROM password_requests WHERE handled = 0') });
   if (can(u, 'applications.view')) tiles.push({ label: 'New applications', value: await n("SELECT COUNT(*)::int FROM applications WHERE status = 'New'") });
   if (can(u, 'messages.view')) tiles.push({ label: 'Open messages', value: await n('SELECT COUNT(*)::int FROM messages WHERE handled = 0') });
   if (can(u, 'fees.view')) tiles.push({ label: 'Fees owed, all terms', value: await n("SELECT COALESCE(SUM(CASE kind WHEN 'charge' THEN amount ELSE -amount END), 0) FROM fee_entries"), money: true });
