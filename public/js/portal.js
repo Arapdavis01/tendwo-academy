@@ -22,11 +22,15 @@ const empty = (msg) => `<p class="empty">${msg}</p>`;
 const level = (m) => (m >= 75 ? 'EE' : m >= 50 ? 'ME' : m >= 30 ? 'AE' : 'BE');
 const LEVEL_NAME = { EE: 'Exceeding expectations', ME: 'Meeting expectations', AE: 'Approaching expectations', BE: 'Below expectations' };
 const EXAM_ORDER = ['Opener', 'Mid-term', 'End of term'];
-const ROLE_PLURAL = { admin: 'Administrators', director: 'Directors', manager: 'Managers', principal: 'Principals', headteacher: 'Head teachers', deputy: 'Deputy head teachers', bursar: 'Bursars', teacher: 'Teachers', staff: 'Support staff', parent: 'Parents' };
-const ROLE_LABEL = { admin: 'Administrator', director: 'Director', manager: 'Manager', principal: 'Principal', headteacher: 'Head teacher', deputy: 'Deputy head teacher', bursar: 'Bursar', teacher: 'Teacher', staff: 'Support staff', parent: 'Parent' };
-const ROLE_ORDER = ['director', 'manager', 'principal', 'headteacher', 'deputy', 'bursar', 'teacher', 'staff', 'parent', 'admin'];
+const ROLE_PLURAL = { admin: 'Administrators', director: 'Directors', manager: 'Managers', principal: 'Principals', headteacher: 'Head teachers', deputy: 'Deputy head teachers', secretary: 'Secretaries', bursar: 'Bursars', teacher: 'Teachers', staff: 'Support staff', parent: 'Parents' };
+const ROLE_LABEL = { admin: 'Administrator', director: 'Director', manager: 'Manager', principal: 'Principal', headteacher: 'Head teacher', deputy: 'Deputy head teacher', secretary: 'Secretary', bursar: 'Bursar', teacher: 'Teacher', staff: 'Support staff', parent: 'Parent' };
+const ROLE_ORDER = ['director', 'manager', 'principal', 'headteacher', 'deputy', 'secretary', 'bursar', 'teacher', 'staff', 'parent', 'admin'];
 
-const state = { user: null, items: [] };
+const state = { user: null, items: [], school: null, current: null, notes: null, poll: null, tabKeys: [] };
+const DEFAULT_NAME = 'A.C.K. St. Andrews Tendwo Academy';
+const curYear = () => (state.current && state.current.year) || YEAR;
+const curTerm = () => (state.current && state.current.term) || 1;
+const MORE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>';
 const can = (p) => !!state.user && state.user.permissions.includes(p);
 const root = $('#root');
 
@@ -35,6 +39,7 @@ const ICON = (d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none"
 const EYE = ICON('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
 const EYE_OFF = ICON('<path d="M3 3l18 18"/><path d="M10.6 6.1A10.5 10.5 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.2"/><path d="M6.7 6.7C3.9 8.5 2 12 2 12s3.6 7 10 7c1.6 0 3-.4 4.3-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>');
 const LOGOUT = ICON('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>');
+const BELL = ICON('<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/>');
 const NAVICON = {
   overview: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
   children: '<circle cx="9" cy="7" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2a5 5 0 0 1 4.5 5"/>',
@@ -56,6 +61,7 @@ const NAVICON = {
   visitors: '<path d="M4 21h16M6 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17"/><path d="M13 12v.01"/>',
   roles: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
   audit: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  settings: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
   account: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
 };
 const navIcon = (k) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVICON[k] || ''}</svg>`;
@@ -100,7 +106,7 @@ async function act(btn, fn) {
   try { await fn(); } catch (e) { toast(e.message, true); }
   if (btn && btn.isConnected) btn.disabled = false;
 }
-async function signOut() { await api('/auth/logout', { method: 'POST' }).catch(() => {}); state.user = null; location.hash = ''; showLogin(); }
+async function signOut() { await api('/auth/logout', { method: 'POST' }).catch(() => {}); clearInterval(state.poll); state.poll = null; state.user = null; location.hash = ''; showLogin(); }
 
 /* ---------- Sign in ---------- */
 function showLogin(msg) {
@@ -144,12 +150,13 @@ function showLogin(msg) {
     </div></section></div>`;
   fetch('/api/school').then((r) => r.json()).then((s) => {
     const bits = [s.phone && `call <a href="tel:${esc(s.phone.replace(/[^\d+]/g, ''))}">${esc(s.phone)}</a>`, s.email && `email <a href="mailto:${esc(s.email)}">${esc(s.email)}</a>`].filter(Boolean);
+    if (s.name) { $('.login-brand b').textContent = s.name; document.title = 'Sign in | ' + s.name; }
     if (bits.length) $('#support').innerHTML = 'Need help signing in? ' + bits.join(' or ') + '.';
   }).catch(() => {});
   $('#lf').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = $('button[type=submit]', e.target), err = $('#le'); err.hidden = true; btn.disabled = true;
-    try { state.user = (await api('/auth/login', { method: 'POST', body: fd(e.target) })).user; renderApp(); }
+    try { state.user = (await api('/auth/login', { method: 'POST', body: fd(e.target) })).user; await Promise.all([loadSchool(), loadCurrent()]); renderApp(); }
     catch (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; }
   });
   $('#forgot-open').addEventListener('click', (e) => {
@@ -186,24 +193,89 @@ const NAV = [
   ['store', 'Store', 'store.view', 'Operations'],
   ['visitors', 'Visitors', 'visitors.view', 'Operations'],
   ['roles', 'Roles', 'roles.view', 'System'],
+  ['settings', 'Settings', 'settings.manage', 'System'],
   ['audit', 'Activity log', 'audit.view', 'System'],
   ['account', 'Account', null, 'System'],
 ];
 
+// Which pages are shown as tabs on a phone (the rest are under "More")
+const HOME_ORDER = ['overview', 'children', 'class', 'visitors', 'news'];
+const PRIMARY_STAFF = ['overview', 'children', 'students', 'fees', 'purchases', 'visitors', 'store', 'news', 'class', 'attendance'];
+const PRIMARY_TEACHER = ['class', 'attendance', 'marks', 'news', 'overview'];
+
 function renderApp() {
   state.items = NAV.filter(([, , perm]) => !perm || [].concat(perm).some(can));
-  const groups = [...new Set(state.items.map((i) => i[3]))], closed = closedGroups();
+  state.home = HOME_ORDER.find((k) => state.items.some((i) => i[0] === k)) || state.items[0][0];
+  const groups = [...new Set(state.items.map((i) => i[3]))], closed = closedGroups(), name = (state.school && state.school.name) || DEFAULT_NAME;
   const links = groups.map((g) => `<section class="navgroup${groups.length === 1 ? ' single' : ''}">
     <button type="button" class="navhead" data-group="${g}" aria-expanded="${!closed.includes(g)}">${g}${CHEVRON}</button>
     <div class="navlinks"${closed.includes(g) ? ' hidden' : ''}>${state.items.filter((i) => i[3] === g).map(([k, l]) => `<a href="#/${k}" data-k="${k}">${navIcon(k)}<span>${l}</span></a>`).join('')}</div></section>`).join('');
+  const hasMore = state.items.length > 5;
+  const tabs = hasMore ? (state.user.role === 'teacher' ? PRIMARY_TEACHER : PRIMARY_STAFF).map((k) => state.items.find((i) => i[0] === k)).filter(Boolean).slice(0, 4) : state.items;
+  state.tabKeys = tabs.map((t) => t[0]);
+  const sheet = groups.map((g) => `<div class="sgroup"><p>${g}</p><div class="slinks">${state.items.filter((i) => i[3] === g).map(([k, l]) => `<a class="slink" href="#/${k}" data-k="${k}">${navIcon(k)}<span>${l}</span></a>`).join('')}</div></div>`).join('');
+  const role = state.user.job_title || state.user.role_label;
   root.innerHTML = `<div class="app">
-    <aside class="side"><a class="brand" href="/"><img src="/logo.png" alt="" width="40" height="46"><span class="brand-text"><b>A.C.K. St. Andrews Tendwo Academy</b><small>School portal</small></span></a>
-      <nav aria-label="Portal">${links}<button type="button" class="navout" data-signout>${LOGOUT}<span>Sign out</span></button></nav>
+    <aside class="side"><a class="brand" href="/"><img src="/logo.png" alt="" width="40" height="46"><span class="brand-text"><b>${esc(name)}</b><small>School portal</small></span></a>
+      <nav aria-label="Portal">${links}</nav>
       <div class="who"><div class="whocard"><span class="avatar" aria-hidden="true">${esc(initials(state.user.name))}</span>
-        <span class="whoinfo"><b>${esc(state.user.name)}</b><span>${esc(state.user.job_title || state.user.role_label)}</span></span></div>
+        <span class="whoinfo"><b>${esc(state.user.name)}</b><span>${esc(role)}</span></span></div>
         <button type="button" class="signout" data-signout>${LOGOUT}Sign out</button></div></aside>
-    <main class="view" id="view" tabindex="-1"></main></div>`;
+    <div class="main">
+      <header class="appbar">
+        <a class="appbar-brand" href="/" aria-label="School website"><img src="/logo.png" alt="" width="32" height="37"></a>
+        <div class="appbar-title"><h2 id="ptitle"></h2><small id="pchip"></small></div>
+        <div class="appbar-actions">
+          <div class="menuwrap"><button type="button" class="icon-btn" id="bell" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">${BELL}<span class="dot" id="bell-n" hidden></span></button>
+            <div class="pop" id="notif" hidden></div></div>
+          <div class="menuwrap"><button type="button" class="avatar-btn" id="prof" aria-label="Account menu" aria-haspopup="true" aria-expanded="false">${esc(initials(state.user.name))}</button>
+            <div class="pop" id="profmenu" hidden><div class="pop-head"><b>${esc(state.user.name)}</b><span>${esc(role)}</span></div>
+              <a class="pitem" href="#/account">Account settings</a><button type="button" class="pitem" data-signout>Sign out</button></div></div>
+        </div>
+      </header>
+      <main class="view" id="view" tabindex="-1"></main>
+    </div>
+    <nav class="tabbar" aria-label="Main menu">${tabs.map(([k, l]) => `<a class="tab" href="#/${k}" data-k="${k}">${navIcon(k)}<span>${l}</span></a>`).join('')}${hasMore ? `<button type="button" class="tab" id="more-open" aria-haspopup="dialog">${MORE}<span>More</span></button>` : ''}</nav>
+    <div class="sheet" id="sheet" hidden><div class="sheet-card" role="dialog" aria-modal="true" aria-label="Menu">
+      <div class="sheet-head"><div><b>${esc(state.user.name)}</b><small>${esc(role)}</small></div><button type="button" class="icon-btn" id="sheet-close" aria-label="Close menu">&times;</button></div>
+      ${sheet}<button type="button" class="signout wide" data-signout>${LOGOUT}Sign out</button></div></div>
+  </div>`;
+  if (state.mo) state.mo.disconnect();
+  let frame = 0; state.mo = new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(enhanceTables); });
+  state.mo.observe($('#view'), { childList: true, subtree: true });
+  if (!state.poll) state.poll = setInterval(() => { if (state.user) loadNotes(); }, 90000);
   window.onhashchange = route; route();
+}
+
+// On a phone, tables turn into stacked cards: each cell is labelled with its column heading.
+function enhanceTables() {
+  $$('#view table:not(.mtable)').forEach((t) => {
+    const heads = $$('thead th', t).map((h) => h.textContent.trim());
+    t.classList.add('rt');
+    $$('tbody tr', t).forEach((tr) => $$(':scope > td', tr).forEach((td, i) => { if (td.dataset.label === undefined) td.dataset.label = heads[i] || ''; }));
+  });
+}
+
+function closePops() { $$('.pop').forEach((p) => { p.hidden = true; }); $$('#bell, #prof').forEach((b) => b.setAttribute('aria-expanded', 'false')); }
+function togglePop(btn, pop) { const p = $(pop), open = p.hidden; closePops(); if (open) { p.hidden = false; $(btn).setAttribute('aria-expanded', 'true'); } return open; }
+function openSheet(open) { const s = $('#sheet'); if (s) { s.hidden = !open; document.body.classList.toggle('noscroll', open); } }
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#bell')) { if (togglePop('#bell', '#notif')) loadNotes(); return; }
+  if (e.target.closest('#prof')) { togglePop('#prof', '#profmenu'); return; }
+  if (!e.target.closest('.pop')) closePops(); else if (e.target.closest('a.pitem, [data-signout]')) closePops();
+  if (e.target.closest('#more-open')) openSheet(true);
+  else if (e.target.closest('#sheet-close') || e.target.id === 'sheet' || e.target.closest('.slink') || e.target.closest('#sheet [data-signout]')) openSheet(false);
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closePops(); openSheet(false); } });
+
+// Notifications are worked out by the server from what needs this person's attention.
+async function loadNotes() {
+  let d; try { d = await api('/notifications'); } catch { return; }
+  state.notes = d;
+  const dot = $('#bell-n'); if (dot) { dot.hidden = !d.count; dot.textContent = d.count > 9 ? '9+' : d.count; }
+  const pop = $('#notif'); if (!pop) return;
+  pop.innerHTML = `<div class="pop-head"><b>Notifications</b><span>${d.count ? d.count + (d.count === 1 ? ' item' : ' items') : 'All caught up'}</span></div>` +
+    (d.items.length ? d.items.map((i) => `<a class="pitem nitem ${esc(i.level)}" href="${esc(i.href)}"><b>${esc(i.title)}</b><small>${esc(i.detail || '')}</small></a>`).join('') : '<p class="empty">Nothing needs your attention right now.</p>');
 }
 
 async function route() {
@@ -212,14 +284,19 @@ async function route() {
   api('/auth/me').then(({ user }) => {
     if (state.user && JSON.stringify(user.permissions) !== JSON.stringify(state.user.permissions)) { state.user = user; renderApp(); }
   }).catch(() => {});
-  let key = location.hash.replace('#/', '') || state.items[0][0];
-  if (!state.items.some(([k]) => k === key)) key = state.items[0][0];
+  let key = location.hash.replace('#/', '').split('?')[0] || state.home;
+  if (!state.items.some(([k]) => k === key)) key = state.home;
   if (state.user.must_change) key = 'account';
-  $$('.side nav a').forEach((a) => (a.dataset.k === key ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  $$('[data-k]').forEach((a) => (a.dataset.k === key ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  const more = $('#more-open'); if (more) (state.tabKeys.includes(key) ? more.removeAttribute('aria-current') : more.setAttribute('aria-current', 'page'));
   const cur = $('.side nav a[aria-current="page"]'), box = cur && cur.closest('.navlinks');
   if (box && box.hidden) { box.hidden = false; box.previousElementSibling.setAttribute('aria-expanded', 'true'); }
-  document.title = state.items.find(([k]) => k === key)[1] + ' | Tendwo Academy';
-  const el = $('#view'); el.innerHTML = '<p class="empty">Loading.</p>';
+  const label = state.items.find(([k]) => k === key)[1];
+  document.title = label + ' | ' + ((state.school && state.school.short) || 'Tendwo Academy');
+  $('#ptitle').textContent = label;
+  $('#pchip').textContent = state.current ? `Term ${state.current.term}, ${state.current.year}` : '';
+  loadNotes(); openSheet(false); closePops();
+  const el = $('#view'); el.innerHTML = '<p class="empty">Loading.</p>'; window.scrollTo(0, 0);
   try { await VIEWS[key](el); } catch (e) { el.innerHTML = `<p class="notice err">${esc(e.message)}</p>`; }
 }
 const reload = () => route();
@@ -236,7 +313,7 @@ async function account(el) {
       <button class="btn" type="submit">Save new password</button></form></div>
     <p style="margin-top:1.5rem"><button type="button" class="btn ghost" data-signout>Sign out</button></p>`;
   $('#pf').addEventListener('submit', (e) => { e.preventDefault(); act($('button[type=submit]', e.target), async () => {
-    await api('/auth/password', { method: 'POST', body: fd(e.target) }); state.user.must_change = false; toast('Password saved.'); location.hash = '#/' + state.items[0][0]; reload(); }); });
+    await api('/auth/password', { method: 'POST', body: fd(e.target) }); state.user.must_change = false; toast('Password saved.'); location.hash = '#/' + state.home; reload(); }); });
 }
 
 async function news(el) {
@@ -254,12 +331,36 @@ async function news(el) {
 }
 
 /* ---------- Leadership and office ---------- */
+const LV_COLORS = { EE: '#1f7a45', ME: '#2f6f9f', AE: '#b07d00', BE: '#b3261e' };
+const QUICK = [['students.manage', 'Add a student', '#/students', 'students'], ['people.manage', 'Add an account', '#/people', 'people'], ['fees.manage', 'Record a payment', '#/fees', 'fees'],
+  ['class.work', 'Take attendance', '#/attendance', 'attendance'], ['news.manage', 'Post a notice', '#/news', 'news'], ['purchases.request', 'Request a purchase', '#/purchases', 'purchases'],
+  ['visitors.record', 'Record a visitor', '#/visitors', 'visitors'], ['settings.manage', 'School settings', '#/settings', 'settings']];
 async function overview(el) {
-  const { tiles } = await api('/overview');
-  const apps = can('applications.view') ? await api('/admin/applications') : [];
-  el.innerHTML = `<h1>Overview</h1><p class="muted">Signed in as ${esc(state.user.role_label)}.</p>
-    <div class="tiles">${tiles.map((t) => `<div class="tile"><b>${t.money ? money(t.value) : t.value}</b>${esc(t.label)}</div>`).join('')}</div>
-    ${apps.length ? `<h2>Latest applications</h2>${appTable(apps.slice(0, 5), false)}` : ''}`;
+  const [{ tiles }, d, apps] = await Promise.all([api('/overview'), api('/dashboard'), can('applications.view') ? api('/admin/applications') : []]);
+  const c = d.counts, a = d.attendance, p = d.performance, cur = state.current;
+  const stat = (k, n, label) => `<div class="stat"><span class="sicon">${navIcon(k)}</span><div><b>${n}</b><span>${label}</span></div></div>`;
+  const today = new Date().toLocaleDateString('en-KE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const closes = cur && cur.closes ? `, closes ${fmtDate(cur.closes)}` : '';
+  const attendanceCard = a && `<section class="dcard"><h2>Attendance today</h2>
+    ${a.recorded ? `<div class="bignum">${a.pct}%</div><p class="muted">present or late, ${a.recorded} learners recorded</p>
+      <div class="legend"><span style="color:#1f7a45">Present ${a.present}</span><span style="color:#b07d00">Late ${a.late}</span><span style="color:#b3261e">Absent ${a.absent}</span></div>`
+      : '<p class="muted">No attendance has been recorded yet today.</p>'}
+    ${a.week.length ? `<div class="bars" role="img" aria-label="Percent present on recent school days">${a.week.map((w) => `<div class="bar" title="${esc(w.date)}: ${w.pct}%"><em>${w.pct}</em><i style="height:${w.pct}%"></i><small>${esc(new Date(w.date + 'T00:00:00').toLocaleDateString('en-KE', { weekday: 'short' }))}</small></div>`).join('')}</div>
+      <p class="muted tiny">Percent present on recent school days</p>` : ''}</section>`;
+  const perfCard = c && (p ? `<section class="dcard"><h2>Academic performance</h2><p class="muted">${esc(p.exam)}, Term ${p.term} ${p.year}. ${p.entries} marks recorded.</p>
+      <div class="stackbar">${['EE', 'ME', 'AE', 'BE'].map((l) => (p.levels[l] ? `<i style="width:${(p.levels[l] / p.entries) * 100}%;background:${LV_COLORS[l]}" title="${l}: ${p.levels[l]}"></i>` : '')).join('')}</div>
+      <div class="legend">${['EE', 'ME', 'AE', 'BE'].map((l) => `<span style="color:${LV_COLORS[l]}" title="${LEVEL_NAME[l]}">${l} ${p.levels[l]}</span>`).join('')}</div>
+      <h3 class="mini">Average mark by class</h3>${p.byClass.map((x) => `<div class="hrow"><span>${esc(x.name)}</span><span class="track"><i style="width:${x.avg}%"></i></span><b>${x.avg}</b></div>`).join('')}</section>`
+    : '<section class="dcard"><h2>Academic performance</h2><p class="muted">No marks have been entered yet.</p></section>');
+  const qa = QUICK.filter(([perm]) => can(perm)).slice(0, 6);
+  el.innerHTML = `<div class="dash-head"><h1>Welcome back, ${esc(state.user.name.split(/\s+/)[0])}</h1><p class="muted">${esc(today)}${cur ? ` &middot; Term ${cur.term}, ${cur.year}${esc(closes)}` : ''}</p></div>
+    ${c ? `<div class="statgrid">${stat('students', c.students, 'Students')}${stat('people', c.teaching, 'Teaching staff')}${stat('staffatt', c.nonTeaching, 'Non-teaching staff')}${stat('class', c.classes, 'Active classes')}</div>` : ''}
+    ${tiles.length ? `<h2 class="sec">Needs attention</h2><div class="tiles">${tiles.map((t) => `<div class="tile"><b>${t.money ? money(t.value) : t.value}</b>${esc(t.label)}</div>`).join('')}</div>` : ''}
+    <div class="dgrid">${attendanceCard || ''}${perfCard || ''}
+      ${qa.length ? `<section class="dcard"><h2>Quick actions</h2><div class="qa">${qa.map(([, l, h, ic]) => `<a href="${h}">${navIcon(ic)}<span>${l}</span></a>`).join('')}</div></section>` : ''}
+      ${d.activity ? `<section class="dcard"><h2>Recent activity</h2>${d.activity.length ? `<ul class="feed">${d.activity.map((r) => `<li><b>${esc(r.user_name || 'Someone')}</b> ${esc(r.action.replace(/_/g, ' '))}${r.detail ? ': ' + esc(r.detail) : ''}<br><small>${esc(fmtTime(r.created_at))}</small></li>`).join('')}</ul><a class="more" href="#/audit">See the full activity log</a>` : '<p class="muted">Nothing yet.</p>'}</section>` : ''}
+    </div>
+    ${apps.length ? `<h2 class="sec">Latest applications</h2>${appTable(apps.slice(0, 5), false)}` : ''}`;
 }
 
 function appTable(apps, editable) {
@@ -382,7 +483,7 @@ async function messages(el) {
     await api('/admin/messages/' + b.dataset.m, { method: 'PATCH', body: { handled: b.dataset.h === '1' } }); reload(); })));
 }
 
-async function fees(el, q = { term: 0, year: YEAR }) {
+async function fees(el, q = { term: 0, year: curYear() }) {
   const manage = can('fees.manage');
   const [rows, classes] = await Promise.all([api(`/admin/fees/balances?term=${q.term}&year=${q.year}`), manage ? api('/admin/classes') : []]);
   const studs = rows.map((s) => ({ id: s.id, name: `${s.name} (${s.class_name})` }));
@@ -395,12 +496,12 @@ async function fees(el, q = { term: 0, year: YEAR }) {
     ${manage ? `<details class="add"><summary>Record a payment</summary><form class="stack" id="pf">
       <label>Student<select name="student_id" required>${opts(studs)}</select></label>
       <div class="row2"><label>Amount (KES)<input name="amount" type="number" min="1" step="1" required></label><label>M-Pesa code or receipt no<input name="ref"></label></div>
-      <div class="row2"><label>Term<select name="term">${termOpts(q.term || 1)}</select></label><label>Year<input name="year" type="number" value="${q.year}"></label></div>
+      <div class="row2"><label>Term<select name="term">${termOpts(q.term || curTerm())}</select></label><label>Year<input name="year" type="number" value="${q.year}"></label></div>
       <input type="hidden" name="kind" value="payment"><button class="btn" type="submit">Save payment</button></form></details>
     <details class="add"><summary>Charge fees to a whole class</summary><form class="stack" id="cf">
       <label>Class<select name="class_id" required>${opts(classes)}</select></label>
       <div class="row2"><label>Amount per student (KES)<input name="amount" type="number" min="1" step="1" required></label><label>Description<input name="note" placeholder="School fees"></label></div>
-      <div class="row2"><label>Term<select name="term">${termOpts(q.term || 1)}</select></label><label>Year<input name="year" type="number" value="${q.year}"></label></div>
+      <div class="row2"><label>Term<select name="term">${termOpts(q.term || curTerm())}</select></label><label>Year<input name="year" type="number" value="${q.year}"></label></div>
       <button class="btn" type="submit">Charge class</button></form></details>` : ''}`;
   const again = () => fees(el, { term: Number($('#ft').value), year: Number($('#fy').value) || YEAR });
   $('#ft').addEventListener('change', again); $('#fy').addEventListener('change', again);
@@ -457,8 +558,8 @@ async function marks(el) {
     ${ctx.classes.length > 1 ? `<label>Class<select id="cs">${opts(ctx.classes)}</select></label>` : ''}
     <label>Subject<select id="sb"></select></label>
     <label>Exam<select id="ex">${strOpts(ctx.exams)}</select></label>
-    <label>Term<select id="tm">${termOpts(1)}</select></label>
-    <label>Year<input id="yr" type="number" value="${YEAR}" min="2020" max="2100"></label></div>
+    <label>Term<select id="tm">${termOpts(curTerm())}</select></label>
+    <label>Year<input id="yr" type="number" value="${curYear()}" min="2020" max="2100"></label></div>
     <p class="muted">Enter marks out of 100. Leave a box empty if the child did not sit the test.</p>
     <form id="mf"><div class="tablewrap" id="mt"></div><p><button class="btn" type="submit">Save marks</button></p></form>`;
   const cid = () => ($('#cs') ? $('#cs').value : ctx.classes[0].id);
@@ -689,7 +790,7 @@ async function finance(el, year = YEAR) {
 
 async function roles(el) {
   const { roles: rs, permissions, editable, lockedRoles } = await api('/roles');
-  const short = { admin: 'Admin', director: 'Dir.', manager: 'Mgr.', principal: 'Prin.', headteacher: 'Head', deputy: 'Dep.', bursar: 'Burs.', teacher: 'Tchr.', staff: 'Staff', parent: 'Parent' };
+  const short = { admin: 'Admin', director: 'Dir.', manager: 'Mgr.', principal: 'Prin.', headteacher: 'Head', deputy: 'Dep.', secretary: 'Secr.', bursar: 'Burs.', teacher: 'Tchr.', staff: 'Staff', parent: 'Parent' };
   const groups = [...new Set(permissions.map((p) => p.group))];
   const isChanged = (p, r) => p.roles.includes(r) !== p.defaults.includes(r);
   const roleChanged = (r) => permissions.some((p) => isChanged(p, r));
@@ -734,6 +835,37 @@ async function roles(el) {
   });
 }
 
+async function settings(el) {
+  const [prof, cal] = await Promise.all([api('/settings'), api('/calendar')]);
+  const field = (k, label, extra = '') => `<label>${label}<input name="${k}" value="${esc(prof[k])}" ${extra}></label>`;
+  el.innerHTML = `<h1>Settings</h1>
+    <section class="dcard setcard"><h2>School profile</h2>
+      <p class="muted">Contact details here appear on the school website and the login page straight away.</p>
+      <form class="stack" id="sp">
+        <div class="row2">${field('name', 'School name', 'required')}${field('short', 'Short name', 'required')}</div>
+        ${field('tagline', 'Motto')}${field('address', 'Address')}
+        <div class="row2">${field('phone', 'Phone number', 'type="tel"')}${field('email', 'Email', 'type="email"')}</div>
+        <div class="row2">${field('whatsapp', 'WhatsApp number (digits, e.g. 2547XXXXXXXX)', 'inputmode="numeric"')}${field('mapQuery', 'Words to search on Google Maps')}</div>
+        <button class="btn" type="submit">Save profile</button></form></section>
+    <section class="dcard setcard"><h2>Academic calendar</h2>
+      <p class="muted">Set the opening and closing dates of each term and choose the current term. Marks and fees open on the current term.</p>
+      ${cal.years.map((y) => `<h3 class="mini">${y.year}</h3><div class="tablewrap"><table><thead><tr><th>Term</th><th>Opens</th><th>Closes</th><th>Current term</th></tr></thead><tbody>
+        ${y.terms.map((t) => `<tr data-term="${t.id}"><td>Term ${t.number}</td><td><input type="date" name="opens" value="${esc(t.opens || '')}" aria-label="Term ${t.number} ${y.year} opens"></td>
+          <td><input type="date" name="closes" value="${esc(t.closes || '')}" aria-label="Term ${t.number} ${y.year} closes"></td>
+          <td><label class="radiorow"><input type="radio" name="current" value="${t.id}"${t.current ? ' checked' : ''}> ${t.current ? 'Current' : 'Make current'}</label></td></tr>`).join('')}</tbody></table></div>`).join('')}
+      <form class="inline-form" id="yf"><label>Add a year<input name="year" type="number" min="2000" max="2100" value="${Math.max(...cal.years.map((y) => y.year)) + 1}"></label><button class="btn ghost" type="submit">Add year</button></form></section>
+    <section class="dcard setcard"><h2>Branding</h2>
+      <div class="brandrow"><img src="/logo.png" alt="School emblem" height="84"><p class="muted">The logo and colours are part of the website files. To change them, replace <code>public/logo.png</code>, <code>logo-192.png</code>, <code>logo-512.png</code> and the colours at the top of <code>public/css/styles.css</code>, then push to GitHub. Uploading a logo from this screen is planned for a later step.</p></div></section>`;
+  $('#sp').addEventListener('submit', (e) => { e.preventDefault(); act($('button', e.target), async () => {
+    state.school = { ...state.school, ...(await api('/settings', { method: 'PUT', body: fd(e.target) })) }; toast('School profile saved.'); }); });
+  $$('tr[data-term]', el).forEach((tr) => $$('input[type=date]', tr).forEach((i) => i.addEventListener('change', () => act(i, async () => {
+    const v = (n) => $(`[name=${n}]`, tr).value; await api('/calendar/terms/' + tr.dataset.term, { method: 'PUT', body: { opens: v('opens'), closes: v('closes') } }); toast('Term dates saved.');
+    state.current = await api('/calendar/current'); $('#pchip').textContent = `Term ${state.current.term}, ${state.current.year}`; }))));
+  $$('input[name=current]', el).forEach((r) => r.addEventListener('change', () => act(r, async () => {
+    await api('/calendar/current', { method: 'POST', body: { term_id: Number(r.value) } }); state.current = await api('/calendar/current'); toast('Current term updated.'); settings(el); $('#pchip').textContent = `Term ${state.current.term}, ${state.current.year}`; })));
+  $('#yf').addEventListener('submit', (e) => { e.preventDefault(); act($('button', e.target), async () => { await api('/calendar/years', { method: 'POST', body: fd(e.target) }); toast('Year added.'); settings(el); }); });
+}
+
 async function audit(el) {
   el.innerHTML = `<h1>Activity log</h1><p class="muted">Who did what, and when. The latest 200 entries.</p>
     <div class="tabs" id="afilter" role="group" aria-label="Quick filters">
@@ -750,11 +882,13 @@ async function audit(el) {
   await load();
 }
 
-const VIEWS = { account, news, overview, applications, students, people, messages, fees, class: classView, attendance, marks, children,
+const VIEWS = { settings, account, news, overview, applications, students, people, messages, fees, class: classView, attendance, marks, children,
   suppliers, purchases, store, visitors, discipline, staffatt, finance, roles, audit };
 
 /* ---------- Start ---------- */
+const loadSchool = () => fetch('/api/school').then((r) => r.json()).then((s) => { state.school = s; }).catch(() => {});
+const loadCurrent = () => api('/calendar/current').then((c) => { state.current = c; }).catch(() => {});
 (async () => {
-  try { state.user = (await api('/auth/me')).user; renderApp(); } catch { showLogin(); }
+  try { state.user = (await api('/auth/me')).user; await Promise.all([loadSchool(), loadCurrent()]); renderApp(); } catch { loadSchool(); showLogin(); }
 })();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});

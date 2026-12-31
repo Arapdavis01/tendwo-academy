@@ -4,6 +4,7 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const { init } = require('./db');
 const { loadPermissions } = require('./permstore');
+const { loadSettings } = require('./settingsstore');
 const { authRouter, loadUser } = require('./auth');
 
 const app = express();
@@ -54,9 +55,10 @@ async function start() {
       console.log(`Connecting to the database (attempt ${attempt})...`);
       await init();
       await loadPermissions();
+      await loadSettings();
       ready = true; startError = null;
       console.log('Database ready. The school system is running.');
-      setInterval(() => loadPermissions().catch((e) => console.error('permission refresh failed:', e.message)), 30000).unref();
+      setInterval(() => Promise.all([loadPermissions(), loadSettings()]).catch((e) => console.error('permission refresh failed:', e.message)), 30000).unref();
       return;
     } catch (e) {
       startError = e.message;

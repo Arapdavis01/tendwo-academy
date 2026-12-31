@@ -3,7 +3,7 @@
 // stored in the database (table role_permissions) and replace the defaults until reset.
 const ROLES = {
   admin: 'Administrator', director: 'Director', manager: 'Manager', principal: 'Principal', headteacher: 'Head teacher',
-  deputy: 'Deputy head teacher', bursar: 'Bursar', teacher: 'Teacher', staff: 'Support staff', parent: 'Parent',
+  deputy: 'Deputy head teacher', secretary: 'Secretary', bursar: 'Bursar', teacher: 'Teacher', staff: 'Support staff', parent: 'Parent',
 };
 const ROLE_INFO = {
   admin: 'Looks after the system. Creates every kind of account and can see and do everything.',
@@ -12,6 +12,7 @@ const ROLE_INFO = {
   principal: 'Leads the school. Sees students, staff, money and discipline, and works across every class.',
   headteacher: 'Leads teaching and learning. Manages students, admissions, notices and discipline, and works across every class.',
   deputy: 'Supports the head teacher. Handles discipline, attendance, visitors and notices, and works across every class.',
+  secretary: 'Looks after admissions and student records. Registers students, handles applications and messages, records visitors and posts notices.',
   bursar: 'Looks after school money. Records fee payments, pays approved purchases and keeps supplier and store records.',
   teacher: 'Teaches a class. Takes attendance, enters marks and reports discipline for their own class.',
   staff: 'Support staff such as security and kitchen. Reads notices, records visitors and records store use.',
@@ -20,16 +21,16 @@ const ROLE_INFO = {
 const L = ['director', 'manager', 'principal', 'headteacher', 'deputy'];
 // permission: [label, default roles, group]
 const PERMS = {
-  'dashboard': ['Overview page', ['admin', ...L, 'bursar'], 'School'],
-  'students.view': ['See students', ['admin', ...L, 'bursar'], 'School'],
-  'students.manage': ['Add, move and archive students', ['admin', 'manager', 'principal', 'headteacher'], 'School'],
-  'people.view': ['See staff and parent accounts', ['admin', ...L, 'bursar'], 'School'],
+  'dashboard': ['Overview page', ['admin', ...L, 'secretary', 'bursar'], 'School'],
+  'students.view': ['See students', ['admin', ...L, 'secretary', 'bursar'], 'School'],
+  'students.manage': ['Add, move and archive students', ['admin', 'manager', 'principal', 'headteacher', 'secretary'], 'School'],
+  'people.view': ['See staff and parent accounts', ['admin', ...L, 'secretary', 'bursar'], 'School'],
   'people.manage': ['Create accounts and reset passwords', ['admin', 'manager'], 'School'],
-  'applications.view': ['See admission applications', ['admin', ...L], 'School'],
-  'applications.manage': ['Update application status', ['admin', 'manager', 'principal', 'headteacher'], 'School'],
-  'messages.view': ['See messages from the website', ['admin', ...L], 'School'],
-  'messages.manage': ['Mark messages as handled', ['admin', 'manager', 'principal', 'headteacher', 'deputy'], 'School'],
-  'news.manage': ['Post and delete notices', ['admin', 'manager', 'principal', 'headteacher', 'deputy'], 'School'],
+  'applications.view': ['See admission applications', ['admin', ...L, 'secretary'], 'School'],
+  'applications.manage': ['Update application status', ['admin', 'manager', 'principal', 'headteacher', 'secretary'], 'School'],
+  'messages.view': ['See messages from the website', ['admin', ...L, 'secretary'], 'School'],
+  'messages.manage': ['Mark messages as handled', ['admin', 'manager', 'principal', 'headteacher', 'deputy', 'secretary'], 'School'],
+  'news.manage': ['Post and delete notices', ['admin', 'manager', 'principal', 'headteacher', 'deputy', 'secretary'], 'School'],
   'staffatt.view': ['See staff attendance', ['admin', ...L], 'School'],
   'staffatt.manage': ['Take staff attendance', ['admin', 'manager', 'principal', 'headteacher', 'deputy'], 'School'],
   'class.work': ['Take class attendance and enter marks', ['admin', 'principal', 'headteacher', 'deputy', 'teacher'], 'Classroom'],
@@ -47,12 +48,13 @@ const PERMS = {
   'store.view': ['See store stock', ['admin', 'director', 'manager', 'principal', 'bursar', 'staff'], 'Operations'],
   'store.move': ['Record stock in and out', ['admin', 'manager', 'bursar', 'staff'], 'Operations'],
   'store.manage': ['Add store items', ['admin', 'manager', 'bursar'], 'Operations'],
-  'visitors.view': ['See the visitor book', ['admin', ...L, 'staff'], 'Operations'],
-  'visitors.record': ['Record visitors in and out', ['admin', 'manager', 'principal', 'headteacher', 'deputy', 'staff'], 'Operations'],
+  'visitors.view': ['See the visitor book', ['admin', ...L, 'secretary', 'staff'], 'Operations'],
+  'visitors.record': ['Record visitors in and out', ['admin', 'manager', 'principal', 'headteacher', 'deputy', 'secretary', 'staff'], 'Operations'],
   'parent.portal': ['Parent portal for own children', ['parent'], 'Parents'],
   'audit.view': ['See the activity log', ['admin', 'director'], 'System'],
   'roles.view': ['See roles and permissions', ['admin', 'director', 'manager'], 'System'],
   'roles.edit': ['Change roles and permissions', ['admin'], 'System'],
+  'settings.manage': ['Change school settings and the academic calendar', ['admin'], 'System'],
 };
 
 // Safety locks: these can never be changed from the Roles page.

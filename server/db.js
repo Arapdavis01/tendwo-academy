@@ -35,7 +35,7 @@ db.tx = async (fn) => {
 };
 
 const TABLES = ['classes', 'users', 'students', 'results', 'attendance', 'fee_entries', 'news', 'applications', 'messages',
-  'suppliers', 'purchases', 'store_items', 'store_moves', 'visitors', 'incidents', 'staff_attendance', 'audit_log', 'role_permissions', 'password_requests'];
+  'suppliers', 'purchases', 'store_items', 'store_moves', 'visitors', 'incidents', 'staff_attendance', 'audit_log', 'role_permissions', 'password_requests', 'school_settings', 'academic_years', 'terms'];
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS classes (
   id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY, name TEXT UNIQUE NOT NULL, sort INTEGER NOT NULL DEFAULT 0);
@@ -96,6 +96,12 @@ CREATE TABLE IF NOT EXISTS incidents (
 CREATE TABLE IF NOT EXISTS staff_attendance (
   id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   date TEXT NOT NULL, status TEXT NOT NULL CHECK (status IN ('P','A','L','V')), UNIQUE (user_id, date));
+CREATE TABLE IF NOT EXISTS school_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS academic_years (
+  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY, year INTEGER UNIQUE NOT NULL, is_current INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS terms (
+  id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY, year_id INTEGER NOT NULL REFERENCES academic_years(id) ON DELETE CASCADE,
+  number INTEGER NOT NULL CHECK (number BETWEEN 1 AND 3), opens TEXT, closes TEXT, is_current INTEGER NOT NULL DEFAULT 0, UNIQUE (year_id, number));
 CREATE TABLE IF NOT EXISTS password_requests (
   id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY, identifier TEXT NOT NULL, contact TEXT,
   user_id INTEGER REFERENCES users(id) ON DELETE SET NULL, handled INTEGER NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
@@ -158,6 +164,12 @@ async function init() {
     AND NOT EXISTS (SELECT 1 FROM classes c2 WHERE c2.name = 'Grade ' || substr(classes.name, 7))`);
   for (const [i, n] of school.classes.entries()) {
     await db.run('INSERT INTO classes (name, sort) VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET sort = excluded.sort', n, i);
+  }
+  // First run: create this year's calendar. The current term is a guess from the month; the Administrator sets the real dates in Settings.
+  if (!(await db.get('SELECT 1 FROM academic_years'))) {
+    const now = new Date(Date.now() + 3 * 3600 * 1000), month = now.getUTCMonth() + 1, cur = month <= 4 ? 1 : month <= 8 ? 2 : 3;
+    const yid = await db.insert('INSERT INTO academic_years (year, is_current) VALUES (?, 1)', now.getUTCFullYear());
+    for (const n of [1, 2, 3]) await db.run('INSERT INTO terms (year_id, number, is_current) VALUES (?, ?, ?)', yid, n, n === cur ? 1 : 0);
   }
   if (!(await db.get("SELECT 1 FROM users WHERE role = 'admin'"))) {
     const email = normEmail(process.env.ADMIN_EMAIL) || 'admin@tendwo.example';

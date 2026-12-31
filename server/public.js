@@ -1,6 +1,7 @@
 const express = require('express');
 const { rateLimit } = require('express-rate-limit');
 const { db, school, normPhone, normEmail } = require('./db');
+const { profile } = require('./settingsstore');
 const { clean, bad } = require('./util');
 
 const router = express.Router();
@@ -10,8 +11,8 @@ const formLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 20, standardHea
 router.get('/health', async (req, res) => { await db.val('SELECT 1'); res.json({ ok: true }); });
 
 router.get('/school', (req, res) => {
-  const { name, tagline, address, phone, email, whatsapp, mapQuery, classes } = school;
-  res.json({ name, tagline, address, phone, email, whatsapp, mapQuery, classes });
+  const { name, short, tagline, address, phone, email, whatsapp, mapQuery } = profile();
+  res.json({ name, short, tagline, address, phone, email, whatsapp, mapQuery, classes: school.classes });
 });
 
 router.get('/news', async (req, res) => {

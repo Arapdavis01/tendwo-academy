@@ -49,6 +49,7 @@ const { db, init, pool, subjectsFor, school } = require('./db');
     const principal = await add('Mrs. Principal', 'principal@demo.tendwo', null, 'principal', 'Principal');
     await add('Mr. Headteacher', 'head@demo.tendwo', null, 'headteacher', 'Head teacher');
     await add('Ms. Deputy', 'deputy@demo.tendwo', null, 'deputy', 'Deputy head teacher');
+    await add('Mrs. Secretary', 'secretary@demo.tendwo', null, 'secretary', 'School secretary');
     const bursar = await add('Mr. Bursar', 'bursar@demo.tendwo', null, 'bursar', 'Bursar');
     await add('Joel Security', 'security@demo.tendwo', null, 'staff', 'Security guard');
     await add('Agnes Cook', 'cook@demo.tendwo', null, 'staff', 'Cook');
@@ -71,7 +72,7 @@ const { db, init, pool, subjectsFor, school } = require('./db');
     ['teacher4@demo.tendwo', '30000001', 'T001', 'TSC100200'], ['teacher.pp2@demo.tendwo', '30000002', 'T002', 'TSC100201'],
     ['parent1@demo.tendwo', '22222221', null, null], ['director@demo.tendwo', '10000001', 'D001', null], ['manager@demo.tendwo', '10000002', 'M001', null],
     ['principal@demo.tendwo', '10000003', 'P001', 'TSC200100'], ['head@demo.tendwo', '10000004', 'H001', 'TSC200101'], ['deputy@demo.tendwo', '10000005', 'DH001', 'TSC200102'],
-    ['bursar@demo.tendwo', '10000006', 'B001', null], ['security@demo.tendwo', '33333331', 'S001', null], ['cook@demo.tendwo', '33333332', 'S002', null],
+    ['bursar@demo.tendwo', '10000006', 'B001', null], ['secretary@demo.tendwo', '10000007', 'SEC01', null], ['security@demo.tendwo', '33333331', 'S001', null], ['cook@demo.tendwo', '33333332', 'S002', null],
   ]) await db.run('UPDATE users SET id_number = ?, staff_no = ?, tsc_no = ? WHERE email = ?', idn, staff, tsc, email);
   await db.run("UPDATE users SET id_number = '22222222' WHERE phone = '254711000002'");
   console.log('Demo data loaded. Password for every demo account: Demo1234!');

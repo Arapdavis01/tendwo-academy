@@ -50,6 +50,18 @@ Numbers are matched without spaces and ignoring capital letters. The school offi
 - **Login activity:** successful and failed sign-ins are in the Activity log (quick filters at the top). Identifiers in failed attempts are shortened.
 - **Support contact:** the login page shows the school phone and email once they are filled in `server/school.json`.
 
+## The portal on phones and computers
+
+The portal is designed phone-first and works the same way on a computer.
+
+- **Top bar:** page title and current term, a notification bell, and a profile menu (Account settings, Sign out).
+- **Phones:** a bottom tab bar with the four pages each role uses most, and a **More** button that opens every other page as large icons. Tables turn into stacked cards, forms are full width, and the bar clears the phone's home indicator.
+- **Computers:** a grouped sidebar with Sign out at the bottom.
+- **Notifications** show what needs the person's attention right now (for example new applications, purchases to approve, low stock, attendance not yet taken, fee balances, new notices). They are worked out live from the data, so nothing needs clearing.
+- **Dashboard** (Overview) for management roles: students, teaching staff, non-teaching staff, active classes, attendance today and the recent trend, performance levels and average mark by class, quick actions, and recent activity (Administrator and Director).
+- **Landing page:** administrators and management start on the Overview, teachers on My class, parents on My children, support staff on the visitor book.
+- **Settings** (Administrator): the school profile (name, motto, address, phone, email, WhatsApp, map search) and the **academic calendar** (years, term dates, current term). Contact details appear on the website and login page straight away. Marks and fees open on the current term.
+
 ## Accounts and roles
 
 | Role | What they do in the system |
@@ -60,6 +72,7 @@ Numbers are matched without spaces and ignoring capital letters. The school offi
 | Principal | Sees students, staff, money and discipline. Works across every class. |
 | Head teacher | Manages students, admissions, notices and discipline. Works across every class. |
 | Deputy head teacher | Discipline, attendance, visitors and notices. Works across every class. |
+| Secretary | Admissions and student records: registers students, handles applications and messages, records visitors, posts notices. |
 | Bursar | Records fee payments, pays approved purchases, keeps supplier and store records. |
 | Teacher | Own class only: attendance, marks and discipline reports. |
 | Support staff | Security, kitchen and others: notices, visitor book and store use. |
